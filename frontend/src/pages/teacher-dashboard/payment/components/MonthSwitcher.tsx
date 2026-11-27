@@ -1,4 +1,5 @@
 import { addMonths, formatMonth, type IsoMonth } from '../paymentsHelpers';
+import { t } from '../../../../i18n/t.ts';
 
 // ‹ October 2026 ›, shared by the payments pages. The future has nothing
 // collected yet, so the page decides whether › is allowed.
@@ -21,12 +22,12 @@ function MonthSwitcher({
   return (
     <div
       role="group"
-      aria-label="Month"
+      aria-label={t('Month')}
       className="flex h-11 items-center gap-1 rounded-[10px] border border-border bg-surface px-1"
     >
       <button
         type="button"
-        aria-label="Previous month"
+        aria-label={t('Previous month')}
         onClick={() => onChange(addMonths(month, -1))}
         className={arrow}
       >
@@ -41,7 +42,7 @@ function MonthSwitcher({
       </span>
       <button
         type="button"
-        aria-label="Next month"
+        aria-label={t('Next month')}
         // The future has nothing collected yet.
         disabled={!canGoForward}
         onClick={() => onChange(addMonths(month, 1))}

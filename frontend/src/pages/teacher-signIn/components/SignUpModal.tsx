@@ -28,6 +28,8 @@ import { waitForMinimumLoading } from '../../../utils/minimumDelay.ts';
 
 import AuthTextField from './AuthTextField.tsx';
 import SignInAlternatives from './SignInAlternatives.tsx';
+import { t } from '../../../i18n/t';
+import { tRich } from '../../../i18n/rich';
 
 /* -------------------------------------------------------------------------- */
 /* Types and constants                                                        */
@@ -75,7 +77,7 @@ const validateForm = (values: FormValues): FieldErrors => {
   if (passwordProblem) errors.password = passwordProblem;
 
   if (values.confirmPassword !== values.password) {
-    errors.confirmPassword = 'Passwords do not match';
+    errors.confirmPassword = t('Passwords do not match');
   }
 
   return errors;
@@ -160,7 +162,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
 
   // Which kind of server error we're showing. "Email taken" goes under the
   // email field; every other error goes in the banner above the form, and
-  // only a failure on our side gets a "Try again" button.
+  // only a failure on our side gets a t('Try again') button.
   const emailTaken = submitError?.code === 'EMAIL_TAKEN';
   const serverFailed = submitError?.code === 'SERVER_ERROR';
   const bannerError = submitError && !emailTaken ? submitError : null;
@@ -235,7 +237,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
       // a plain Error) is normalized to SERVER_ERROR so the UI only ever
       // deals with known codes.
       setSubmitError(
-        error instanceof AuthError ? error : new AuthError('SERVER_ERROR', SERVER_ERROR_MESSAGE)
+        error instanceof AuthError ? error : new AuthError('SERVER_ERROR', t(SERVER_ERROR_MESSAGE))
       );
     } finally {
       setIsSubmitting(false);
@@ -259,7 +261,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
 
       setResendStatus('idle');
       setResendError(
-        error instanceof Error ? error.message : 'Could not send the email. Please try again.'
+        error instanceof Error ? error.message : t('Could not send the email. Please try again.')
       );
     }
   };
@@ -353,7 +355,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
           onClick={handleSwitchToSignIn}
           className="font-semibold text-primary hover:underline cursor-pointer"
         >
-          Sign in instead
+          {t('Sign in instead')}
         </button>
       </>
     ) : undefined);
@@ -369,9 +371,9 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
         type="button"
         onClick={handleClose}
         disabled={isBusy}
-        aria-label="Close sign up form"
+        aria-label={t('Close sign up form')}
         className="
-            absolute top-6 right-6
+            absolute top-6 end-6
             text-ink-muted
             transition-colors
             hover:text-ink-secondary
@@ -401,13 +403,14 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
             id="signup-title"
             className="mt-4 text-2xl font-bold text-ink"
           >
-            Confirm your email
+            {t('Confirm your email')}
           </h2>
 
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            We sent a link to{' '}
-            <span className="font-semibold text-ink break-all">{pendingEmail}</span>. Click it to
-            finish creating your account and go to your dashboard. The link expires in 24 hours.
+            {tRich(
+              'We sent a link to {email}. Click it to finish creating your account and go to your dashboard. The link expires in 24 hours.',
+              { email: <span className="font-semibold text-ink break-all">{pendingEmail}</span> }
+            )}
           </p>
 
           <p
@@ -415,8 +418,8 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
             aria-live="polite"
           >
             {resendStatus === 'sent'
-              ? 'A new email is on its way. '
-              : "Didn't get it? Check your spam folder, or "}
+              ? `${t('A new email is on its way.')} `
+              : `${t("Didn't get it? Check your spam folder, or")} `}
             <button
               type="button"
               onClick={handleResendVerification}
@@ -440,10 +443,10 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
                 "
             >
               {resendStatus === 'sending'
-                ? 'Sending...'
+                ? t('Sending...')
                 : resendCooldown > 0
-                  ? `Resend in ${resendCooldown}s`
-                  : 'Resend the email'}
+                  ? t('Resend in {seconds}s', { seconds: resendCooldown })
+                  : t('Resend the email')}
             </button>
           </p>
 
@@ -487,7 +490,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
                 xl:h-[46px]
               "
           >
-            Back to sign in
+            {t('Back to sign in')}
           </button>
         </div>
       ) : (
@@ -498,11 +501,11 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
             id="signup-title"
             className="text-2xl font-bold text-ink"
           >
-            Create your account
+            {t('Create your account')}
           </h2>
 
           <p className="text-sm text-ink-muted mt-2">
-            Join Diraya and start managing your classes with ease.
+            {t('Join Diraya and start managing your classes with ease.')}
           </p>
 
           {/* Error banner. EMAIL_TAKEN is not shown here; it appears under the
@@ -529,7 +532,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
                     onClick={handleSubmit}
                     className="block mt-1 font-semibold underline hover:no-underline cursor-pointer"
                   >
-                    Try again
+                    {t('Try again')}
                   </button>
                 )}
               </div>
@@ -551,12 +554,12 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
           >
             <AuthTextField
               id="signup-full-name"
-              label="Full name"
+              label={t('Full name')}
               icon={UserIcon}
               type="text"
               name="full-name"
               autoComplete="name"
-              placeholder="Your full name"
+              placeholder={t('Your full name')}
               value={formData.fullName}
               error={errors.fullName}
               disabled={isSubmitting}
@@ -566,7 +569,7 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
 
             <AuthTextField
               id="signup-email"
-              label="Email address"
+              label={t('Email address')}
               icon={MailIcon}
               type="email"
               name="email-address"
@@ -582,12 +585,12 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
 
             <AuthTextField
               id="signup-password"
-              label="Password"
+              label={t('Password')}
               icon={LockIcon}
               type="password"
               name="password"
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t('At least 8 characters')}
               value={formData.password}
               error={errors.password}
               disabled={isSubmitting}
@@ -597,12 +600,12 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
 
             <AuthTextField
               id="signup-confirm-password"
-              label="Confirm password"
+              label={t('Confirm password')}
               icon={LockIcon}
               type="password"
               name="confirm-password"
               autoComplete="new-password"
-              placeholder="Type it again"
+              placeholder={t('Type it again')}
               value={formData.confirmPassword}
               error={errors.confirmPassword}
               disabled={isSubmitting}
@@ -634,10 +637,10 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
               {isSubmitting ? (
                 <>
                   <PencilLoader />
-                  <span aria-live="polite">Signing up...</span>
+                  <span aria-live="polite">{t('Signing up...')}</span>
                 </>
               ) : (
-                'Sign up'
+                t('Sign up')
               )}
             </button>
           </form>
@@ -650,8 +653,8 @@ const SignUpModal = ({ isOpen, onClose, onSwitchToSignIn, onAuthSuccess }: SignU
             isGoogleSubmitting={isGoogleSubmitting}
             demoError={demoError}
             googleError={googleError}
-            switchPrompt="Already have an account?"
-            switchLabel="Sign in"
+            switchPrompt={t('Already have an account?')}
+            switchLabel={t('Sign in')}
             onSwitch={handleSwitchToSignIn}
             onTryDemo={handleTryDemo}
             onGoogleCode={handleGoogleCode}

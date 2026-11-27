@@ -8,6 +8,7 @@ import PaymentList from '../components/PaymentList';
 import SectionCard from '../components/SectionCard';
 import { formatMoney } from '../profileFormat';
 import type { ProfileOutletContext } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 // /teacher/students/:studentId/payments — every month, newest first, plus a
 // total of what's still owed. Months paid ahead aren't owed yet, the same
@@ -24,9 +25,11 @@ function PaymentsTab() {
 
   return (
     <SectionCard
-      title="Payments"
+      title={t('Payments')}
       subtitle={
-        profile.monthlyFee !== null ? `${formatMoney(profile.monthlyFee)} / month` : undefined
+        profile.monthlyFee !== null
+          ? t('{amount} / month', { amount: formatMoney(profile.monthlyFee) })
+          : undefined
       }
       action={
         <button
@@ -35,18 +38,18 @@ function PaymentsTab() {
           className={`${primaryButtonClasses} flex items-center gap-2`}
         >
           <PlusIcon className="h-[18px] w-[18px]" />
-          Record payment
+          {t('Record payment')}
         </button>
       }
     >
       {owed > 0 && (
         <p className="rounded-[10px] bg-warning-tint px-3.5 py-2.5 text-sm font-semibold text-warning">
-          {formatMoney(owed)} still owed
+          {t('{amount} still owed', { amount: formatMoney(owed) })}
         </p>
       )}
 
       {payments.length === 0 ? (
-        <EmptyHint>No payments recorded yet.</EmptyHint>
+        <EmptyHint>{t('No payments recorded yet.')}</EmptyHint>
       ) : (
         <PaymentList payments={payments} />
       )}

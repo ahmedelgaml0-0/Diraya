@@ -68,15 +68,18 @@ Educational management system for private teachers in Egypt (grades, groups, stu
 - Colour tokens in `index.css` (light + `.dark`). `primary` = brand colour for text, lines, focus rings; `primary-solid` = filled backgrounds under white text (buttons). Never hard-code colours in new code.
 - Theme: `context/ThemeContext.tsx` + `utils/theme.ts`, stored in localStorage (per device, no server). The inline script in `index.html` applies it before first paint; default is `light` until the dark-mode pass is done.
 - Teacher dashboard is desktop-first; student-facing pages (future) mobile-first.
+- Languages (`src/i18n/`): every visible string goes through `t('English text', vars?)`. The English text is the key; `ar.ts` holds the Arabic and `MessageKey = keyof typeof ar`, so a missing translation is a type error. Counted nouns use `plural(n, 'student')` (Arabic has six forms). Dates, numbers and money use `dateFormat` / `formatNumber` / `formatMoney` (Western digits in Arabic). Never call `t()` at module top level (it would freeze the language at load); keep labels as `MessageKey` and call `t()` when rendering. `tText` is for text that leaves the app (WhatsApp message, PDF): no invisible bidi isolates.
+- RTL: use logical Tailwind classes (`ps-`/`pe-`/`ms-`/`me-`/`start-`/`end-`/`text-start`), and `rtl:` variants for direction-bearing icons. User-typed free text (notes) gets `dir="auto"`. The locale lives in localStorage (`diraya-locale`); `index.html` sets `lang`/`dir` before first paint; switching remounts the app.
+- Every request sends `Accept-Language`; the backend writes auth emails in that language (`utils/emailLocale.ts`).
 
 ## Tests
 - Backend: `npm test` in `backend/` (node:test + tsx, real database `diraya_test_db` from `.env.test`; `assertTestDatabase` refuses any other DB). Run `npm run migrate:test` after adding a migration.
-- Covered (API tests): every module, including attendance, grades and auth. `src/test/api.ts` has the shared test server and signed-in teacher helpers. `src/config/env.test.ts` covers the start-up settings check. 378 tests as of 12 Nov 2026.
-- Frontend: `npm test` in `frontend/` (node:test) for pure logic only (utils, helpers): 92 tests. Planned: one Playwright end-to-end flow against the live site after deploy.
+- Covered (API tests): every module, including attendance, grades and auth. `src/test/api.ts` has the shared test server and signed-in teacher helpers. `src/config/env.test.ts` covers the start-up settings check. 385 tests as of 25 Nov 2026.
+- Frontend: `npm test` in `frontend/` (node:test) for pure logic only (utils, helpers, i18n): 114 tests. Planned: one Playwright end-to-end flow against the live site after deploy.
 - `auth.api.test.ts` shares one rate limiter per file: the email limiter allows 5 requests per 15 minutes, so new forgot-password or resend tests go in a new file.
 
-## Status (12 Nov 2026)
-Done: auth (password, Google, demo, reset, email verification), grades, groups (timetables, student order), students + profile (WhatsApp/PDF parent reports), attendance, exams & marks, payments, notes, recent activity, Overview page, Settings v1 (profile, password change that signs out other sessions, appearance/theme), theme toggle on the sign-in pages. Pre-launch fixes: `.env` read only in `server.ts`, settings validated at start-up (`config/env.ts`), `GET /api/v1/health`, idle DB connection handler, 404 page, WebP sign-in images, page title and preview tags, security headers (`helmet`), graceful shutdown on SIGTERM (`server.ts`), `npm audit fix` on both apps, `frontend/vercel.json` (SPA rewrite), Record payment on the student profile, dashboard content left-aligned and capped at 1440px.
+## Status (25 Nov 2026)
+Done: auth (password, Google, demo, reset, email verification), grades, groups (timetables, student order), students + profile (WhatsApp/PDF parent reports), attendance, exams & marks, payments, notes, recent activity, Overview page, Settings v1 (profile, password change that signs out other sessions, appearance/theme), theme toggle on the sign-in pages. Pre-launch fixes: `.env` read only in `server.ts`, settings validated at start-up (`config/env.ts`), `GET /api/v1/health`, idle DB connection handler, 404 page, WebP sign-in images, page title and preview tags, security headers (`helmet`), graceful shutdown on SIGTERM (`server.ts`), `npm audit fix` on both apps, `frontend/vercel.json` (SPA rewrite), Record payment on the student profile, dashboard content left-aligned and capped at 1440px. Deployed (Vercel + Render + Neon) on `diraya.ahmedelgaml.com` / `api.diraya.ahmedelgaml.com`. Full Arabic + RTL (UI, emails, WhatsApp message, PDF, sign-in previews) with a Language choice in Settings.
 
 ## Ship plan (in this order; anything not listed goes to "v2 ideas")
 1. ~~Deploy blockers in the code~~ (done: API URL from `VITE_API_URL`, build passes, env checked at start-up).
@@ -99,4 +102,4 @@ Done: auth (password, Google, demo, reset, email verification), grades, groups (
 - `npm audit`: 3 moderate advisories left in `node-pg-migrate`'s `glob` (migration CLI only, not reachable from requests); fixing needs a breaking upgrade.
 
 ## v2 ideas (after the job search starts)
-Dark-mode pass (sign-in pages are not tokenised), student/parent portal, Arabic + RTL, photo upload, "sign out other devices" button, Teaching defaults settings (default pass mark %, attendance edit lock), frontend unit tests (Vitest).
+Dark-mode pass (sign-in pages are not tokenised), student/parent portal, Arabic demo seed data, photo upload, "sign out other devices" button, Teaching defaults settings (default pass mark %, attendance edit lock), frontend unit tests (Vitest).

@@ -1,6 +1,7 @@
 import { useGoogleLogin } from '@react-oauth/google';
 
 import PencilLoader from '../../../components/PencilLoader.tsx';
+import { t } from '../../../i18n/t';
 
 interface GoogleSignInButtonProps {
   // True while any other request is running.
@@ -16,7 +17,7 @@ interface GoogleSignInButtonProps {
   className?: string;
 }
 
-// Our own "Continue with Google" button.
+// Our own t('Continue with Google') button.
 //
 // The button is plain HTML that we style ourselves. Clicking it asks Google to
 // open its sign-in window, which is the part that stays Google's: the person
@@ -54,7 +55,7 @@ function GoogleSignInButton({
     // a blocked popup is reported.
     onNonOAuthError: ({ type }) => {
       if (type === 'popup_failed_to_open') {
-        onError('Your browser blocked the Google window. Allow pop-ups for this site and try again.');
+        onError(t('Your browser blocked the Google window. Allow pop-ups for this site and try again.'));
       }
     },
   });
@@ -109,7 +110,7 @@ function GoogleSignInButton({
       {isSubmitting ? (
         <>
           <PencilLoader />
-          <span aria-live="polite">Signing in with Google…</span>
+          <span aria-live="polite">{t('Signing in with Google…')}</span>
         </>
       ) : (
         <>
@@ -119,7 +120,7 @@ function GoogleSignInButton({
             aria-hidden="true"
             className="w-5 h-5"
           />
-          Continue with Google
+          {t('Continue with Google')}
         </>
       )}
     </button>

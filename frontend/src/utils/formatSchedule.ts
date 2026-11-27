@@ -1,4 +1,7 @@
 import type { GroupSession } from '../api/students/groups';
+import { dateFormat } from '../i18n/format.ts';
+import { getLocale } from '../i18n/locale.ts';
+import { t } from '../i18n/t.ts';
 
 // Turns a group's weekly sessions into the short label on its tab:
 //
@@ -6,7 +9,9 @@ import type { GroupSession } from '../api/students/groups';
 //   [Sat 16:00, Mon 18:00]  -> "Sat 4:00 pm · Mon 6:00 pm"
 //   []                      -> "No schedule yet"
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// 0 = Sunday … 6 = Saturday, in the current language. 4 Jan 1970 was a Sunday.
+const weekdayFormat = dateFormat({ weekday: 'short', timeZone: 'UTC' });
+const dayName = (dayOfWeek: number) => weekdayFormat.format(Date.UTC(1970, 0, 4 + dayOfWeek));
 
 // The teaching week in Egypt starts on Saturday, so days are listed
 // Saturday first: Sat, Sun, Mon … Fri.
@@ -15,14 +20,14 @@ const weekOrder = (dayOfWeek: number) => (dayOfWeek + 1) % 7;
 // "16:00" -> "4:00 pm"
 export function formatTime(startTime: string): string {
   const [hours = 0, minutes = 0] = startTime.split(':').map(Number);
-  const suffix = hours >= 12 ? 'pm' : 'am';
+  const suffix = hours >= 12 ? t('pm') : t('am');
   const hour12 = hours % 12 === 0 ? 12 : hours % 12;
 
   return `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}`;
 }
 
 export function formatGroupSchedule(sessions: GroupSession[]): string {
-  if (sessions.length === 0) return 'No schedule yet';
+  if (sessions.length === 0) return t('No schedule yet');
 
   const sorted = [...sessions].sort(
     (a, b) =>
@@ -32,12 +37,14 @@ export function formatGroupSchedule(sessions: GroupSession[]): string {
   const sameTime = sorted.every((session) => session.startTime === sorted[0]?.startTime);
 
   if (sameTime) {
-    const days = sorted.map((session) => DAY_NAMES[session.dayOfWeek]).join(' & ');
+    const days = sorted
+      .map((session) => dayName(session.dayOfWeek))
+      .join(getLocale() === 'ar' ? ' و' : ' & ');
 
     return `${days} · ${formatTime(sorted[0]!.startTime)}`;
   }
 
   return sorted
-    .map((session) => `${DAY_NAMES[session.dayOfWeek]} ${formatTime(session.startTime)}`)
+    .map((session) => `${dayName(session.dayOfWeek)} ${formatTime(session.startTime)}`)
     .join(' · ');
 }

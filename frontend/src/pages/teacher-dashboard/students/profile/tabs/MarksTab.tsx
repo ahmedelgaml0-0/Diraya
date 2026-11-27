@@ -4,6 +4,7 @@ import EmptyHint from '../components/EmptyHint';
 import ExamList from '../components/ExamList';
 import SectionCard from '../components/SectionCard';
 import type { ProfileOutletContext } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 // /teacher/students/:studentId/marks — every exam and quiz, newest first.
 function MarksTab() {
@@ -12,11 +13,13 @@ function MarksTab() {
 
   return (
     <SectionCard
-      title="Exams & marks"
+      title={t('Exams & marks')}
       subtitle={average !== null ? `average ${average}%` : undefined}
     >
       {data.exams.length === 0 ? (
-        <EmptyHint>No marks yet. Exams and quizzes appear here once you record them.</EmptyHint>
+        <EmptyHint>
+          {t('No marks yet. Exams and quizzes appear here once you record them.')}
+        </EmptyHint>
       ) : (
         <ExamList exams={data.exams} />
       )}

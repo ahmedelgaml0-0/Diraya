@@ -4,7 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter', sans-serif;
+  /* Inter has no Arabic letters, so the browser takes those from the next font. */
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', sans-serif;
 
   --color-page: #f6f7fb;
   --color-surface: #ffffff;
@@ -78,6 +79,25 @@
   .login-height-adjustment {
     min-height: calc(100vh + 250px);
   }
+}
+
+/* Spacing out Arabic letters pulls the joined word apart, so tracking-* is off
+   in Arabic. Outside the utilities layer, so it wins over them. */
+:lang(ar) [class*='tracking-'] {
+  letter-spacing: normal;
+}
+
+/* Phone numbers and emails run left to right even in Arabic: in a
+   right-to-left box, "010 1234 5678" would show its groups backwards.
+   Emails use plaintext (the text picks its own direction) so the box stays
+   right to left and its logical padding, kept clear for icons, stays put. */
+[dir='rtl'] input[type='tel'] {
+  direction: ltr;
+  text-align: right;
+}
+[dir='rtl'] input[type='email'] {
+  unicode-bidi: plaintext;
+  text-align: right;
 }
 
 .pencil {

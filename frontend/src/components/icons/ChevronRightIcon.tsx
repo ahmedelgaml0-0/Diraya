@@ -2,7 +2,8 @@ interface ChevronRightIconProps {
   className?: string;
 }
 
-function ChevronRightIcon({ className }: ChevronRightIconProps) {
+// Points "forward" in the reading direction: mirrored in Arabic (right-to-left).
+function ChevronRightIcon({ className = '' }: ChevronRightIconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -15,7 +16,7 @@ function ChevronRightIcon({ className }: ChevronRightIconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={className}
+      className={`rtl:-scale-x-100 ${className}`}
     >
       <path d="m9 18 6-6-6-6" />
     </svg>

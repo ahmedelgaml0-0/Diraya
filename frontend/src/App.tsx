@@ -53,6 +53,7 @@ const SettingsPage = lazy(() => import('./pages/teacher-dashboard/settings/Setti
 
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
+import { t } from './i18n/t';
 
 function App() {
   return (
@@ -201,8 +202,10 @@ function App() {
         element={
           <StatusPage
             code="403"
-            title="This page isn’t for your account"
-            message="You’re signed in, but this part of Diraya belongs to a different kind of account."
+            title={t('This page isn’t for your account')}
+            message={t(
+              'You’re signed in, but this part of Diraya belongs to a different kind of account.'
+            )}
           />
         }
       />
@@ -213,8 +216,10 @@ function App() {
         element={
           <StatusPage
             code="404"
-            title="Page not found"
-            message="This address doesn’t lead anywhere in Diraya. It may have been mistyped, or the page has moved."
+            title={t('Page not found')}
+            message={t(
+              'This address doesn’t lead anywhere in Diraya. It may have been mistyped, or the page has moved.'
+            )}
           />
         }
       />

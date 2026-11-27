@@ -1,5 +1,6 @@
 import { PAYMENT_STATUS, formatMoney, formatMonth, formatShortDate } from '../profileFormat';
 import type { PaymentMonth } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 // One row per month: what was paid, what's left, and a status badge. The
 // "left" amount is computed here (due - paid) rather than sent, so it can
@@ -7,15 +8,18 @@ import type { PaymentMonth } from '../profileTypes';
 
 // The small line under the month.
 function detailOf(payment: PaymentMonth): string {
-  if (payment.status === 'skipped') return payment.skipReason ?? 'Skipped';
-  if (payment.status === 'not-due') return 'Nothing due';
+  if (payment.status === 'skipped') return payment.skipReason ?? t('Skipped');
+  if (payment.status === 'not-due') return t('Nothing due');
   if (payment.status === 'paid') return formatMoney(payment.amountPaid);
-  return `${formatMoney(payment.amountPaid)} of ${formatMoney(payment.amountDue)}`;
+  return t('{paid} of {due}', {
+    paid: formatMoney(payment.amountPaid),
+    due: formatMoney(payment.amountDue),
+  });
 }
 
 function PaymentList({ payments }: { payments: PaymentMonth[] }) {
   return (
-    <ul aria-label="Monthly fees">
+    <ul aria-label={t('Monthly fees')}>
       {payments.map((payment) => {
         const left = payment.amountDue - payment.amountPaid;
         const badge = PAYMENT_STATUS[payment.status];
@@ -33,7 +37,10 @@ function PaymentList({ payments }: { payments: PaymentMonth[] }) {
                 {detailOf(payment)}
                 {payment.lastPaidAt && ` · ${formatShortDate(payment.lastPaidAt)}`}
                 {left > 0 && (
-                  <span className="font-semibold text-warning"> · {formatMoney(left)} left</span>
+                  <span className="font-semibold text-warning">
+                    {' '}
+                    · {t('{amount} left', { amount: formatMoney(left) })}
+                  </span>
                 )}
               </span>
             </span>
@@ -41,7 +48,7 @@ function PaymentList({ payments }: { payments: PaymentMonth[] }) {
             <span
               className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${badge.classes}`}
             >
-              {badge.label}
+              {t(badge.label)}
             </span>
           </li>
         );

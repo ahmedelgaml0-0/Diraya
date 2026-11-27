@@ -1,3 +1,5 @@
+import { dateFormat } from '../i18n/format.ts';
+
 // Dates in Egypt's calendar, as "YYYY-MM-DD".
 //
 // The browser's clock may be set to another time zone (a teacher travelling,
@@ -24,7 +26,7 @@ export function isValidIsoDay(value: string): boolean {
 }
 
 // "2026-10-12" -> "Monday 12 October"
-const longDay = new Intl.DateTimeFormat('en-GB', {
+const longDay = dateFormat({
   weekday: 'long',
   day: 'numeric',
   month: 'long',

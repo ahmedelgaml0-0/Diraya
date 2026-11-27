@@ -7,6 +7,7 @@ import {
   formErrorClasses,
   secondaryButtonClasses,
 } from '../../../../components/formStyles';
+import { t } from '../../../../i18n/t.ts';
 
 interface DeleteExamDialogProps {
   title: string;
@@ -42,7 +43,7 @@ function DeleteExamDialog({ title, resultCount, onConfirm, onClose }: DeleteExam
     } catch (caught) {
       console.error(caught);
       setError(
-        caught instanceof Error ? caught.message : 'Something went wrong. Please try again.'
+        caught instanceof Error ? caught.message : t('Something went wrong. Please try again.')
       );
       setIsDeleting(false);
     }
@@ -51,11 +52,18 @@ function DeleteExamDialog({ title, resultCount, onConfirm, onClose }: DeleteExam
   return (
     <DialogShell
       role="alertdialog"
-      title={`Delete ${title}?`}
+      title={t('Delete {name}?', { name: title })}
       description={
         resultCount > 0
-          ? `Its ${resultCount} ${resultCount === 1 ? 'result goes' : 'results go'} with it, and students’ averages change. This can’t be undone.`
-          : 'No marks have been entered for it. This can’t be undone.'
+          ? resultCount === 1
+            ? t('Its one result goes with it, and students’ averages change. This can’t be undone.')
+            : t(
+                'Its {count} results go with it, and students’ averages change. This can’t be undone.',
+                {
+                  count: resultCount,
+                }
+              )
+          : t('No marks have been entered for it. This can’t be undone.')
       }
       onRequestClose={requestClose}
       isBusy={isDeleting}
@@ -87,7 +95,7 @@ function DeleteExamDialog({ title, resultCount, onConfirm, onClose }: DeleteExam
           disabled={isDeleting}
           className={secondaryButtonClasses}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -96,7 +104,7 @@ function DeleteExamDialog({ title, resultCount, onConfirm, onClose }: DeleteExam
           aria-busy={isDeleting}
           className={dangerButtonClasses}
         >
-          {isDeleting ? 'Deleting…' : 'Delete exam'}
+          {isDeleting ? t('Deleting…') : t('Delete exam')}
         </button>
       </div>
     </DialogShell>

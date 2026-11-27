@@ -1,11 +1,15 @@
 import type { Exam, ExamKind, ExamResultRow, ExamSummary, IsoDay } from '../../../api/exams/exams';
+import { dateFormat } from '../../../i18n/format.ts';
+import { t, type MessageKey } from '../../../i18n/t.ts';
+import { plural } from '../../../i18n/plurals.ts';
 
 // What both exam pages share: how dates read, what the colours mean, and how
 // a set of results is summarised. Pure functions only, no React.
 
 /* ---------------------------------- Labels -------------------------------- */
 
-export const KIND_LABEL: Record<ExamKind, string> = { exam: 'Exam', quiz: 'Quiz' };
+// English text, shown through t().
+export const KIND_LABEL: Record<ExamKind, MessageKey> = { exam: 'Exam', quiz: 'Quiz' };
 
 export const examPath = (examId: string) => `/teacher/exams/${examId}`;
 
@@ -15,7 +19,7 @@ export const examPath = (examId: string) => `/teacher/exams/${examId}`;
 export const asDate = (day: string) => new Date(`${day}T12:00:00Z`);
 
 const formatter = (options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' });
+  dateFormat({ ...options, timeZone: 'UTC' });
 
 export const dayNumber = formatter({ day: 'numeric' });
 export const shortMonth = formatter({ month: 'short' });
@@ -29,9 +33,9 @@ export const daysBetween = (from: string, to: string) =>
 // "Today", "Tomorrow", "In 5 days": how far away an upcoming exam is.
 export function whenLabel(today: IsoDay, heldOn: IsoDay): string {
   const days = daysBetween(today, heldOn);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  return `In ${days} days`;
+  if (days === 0) return t('Today');
+  if (days === 1) return t('Tomorrow');
+  return t('In {days}', { days: plural(days, 'day') });
 }
 
 /* -------------------------------- Upcoming -------------------------------- */

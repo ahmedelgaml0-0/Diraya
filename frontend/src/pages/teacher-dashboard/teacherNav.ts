@@ -8,10 +8,12 @@ import {
 } from '../../components/icons/index.ts';
 
 import type { IconComponent } from './teacherActions';
+import type { MessageKey } from '../../i18n/t';
 
 export type NavItem = {
   to: string;
-  label: string;
+  // English text; shown through t(), so the menu follows the language.
+  label: MessageKey;
   icon: IconComponent;
   /** true: active only on this exact path. false: also on the paths below it. */
   end: boolean;

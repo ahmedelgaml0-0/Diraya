@@ -1,6 +1,8 @@
 import type { KeyboardEvent } from 'react';
 
 import type { ExamResultRow } from '../../../../api/exams/exams';
+import { toLatinDigits } from '../../../../i18n/format.ts';
+import { t } from '../../../../i18n/t.ts';
 
 // What the teacher has typed for one student: a box of text, or "absent".
 // Kept as text (not a number) until Save, so "31." mid-typing isn't lost.
@@ -56,8 +58,8 @@ function MarkEntryRow({
             {/* A dot marks rows changed since the last save. */}
             {isChanged && (
               <span
-                aria-label=" (changed)"
-                className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle"
+                aria-label={t(' (changed)')}
+                className="ms-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle"
               />
             )}
           </span>
@@ -66,7 +68,7 @@ function MarkEntryRow({
 
         {entry.absent ? (
           <span className="flex h-11 w-[104px] items-center justify-center rounded-[10px] bg-page text-sm font-bold text-ink-secondary">
-            Absent
+            {t('Absent')}
           </span>
         ) : (
           <span className="flex items-center gap-1.5">
@@ -81,12 +83,14 @@ function MarkEntryRow({
               value={entry.text}
               placeholder="—"
               disabled={disabled}
-              onChange={(event) => onChange({ absent: false, text: event.target.value })}
+              onChange={(event) =>
+                onChange({ absent: false, text: toLatinDigits(event.target.value) })
+              }
               onKeyDown={handleKeyDown}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? errorId : undefined}
               className={`
-                h-11 w-16 rounded-[10px] px-2.5 text-right
+                h-11 w-16 rounded-[10px] px-2.5 text-end
                 text-base font-bold tabular-nums text-ink
                 outline-none transition-colors focus:ring-[3px]
                 disabled:bg-surface-hover
@@ -108,7 +112,7 @@ function MarkEntryRow({
 
         <button
           type="button"
-          aria-label={`Absent: ${row.student.name}`}
+          aria-label={t('Absent: {name}', { name: row.student.name })}
           aria-pressed={entry.absent}
           disabled={disabled}
           // Leaving "absent" starts from an empty box, not the old mark.
@@ -125,7 +129,7 @@ function MarkEntryRow({
             }
           `}
         >
-          A
+          {t('A')}
         </button>
       </div>
 

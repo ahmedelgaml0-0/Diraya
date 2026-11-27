@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n/t.ts';
 interface UndoToastProps {
   message: string;
   onUndo: () => void;
@@ -25,12 +26,12 @@ function UndoToast({ message, onUndo, onClose }: UndoToastProps) {
         onClick={onUndo}
         className="cursor-pointer rounded-md px-2 py-1 font-bold text-primary-tint hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-tint"
       >
-        Undo
+        {t('Undo')}
       </button>
       <button
         type="button"
         onClick={onClose}
-        aria-label="Dismiss"
+        aria-label={t('Dismiss')}
         className="cursor-pointer rounded-md px-1.5 py-1 text-surface/70 hover:bg-white/10 hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-tint"
       >
         ✕

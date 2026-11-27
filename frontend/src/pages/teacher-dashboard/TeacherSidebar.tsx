@@ -5,6 +5,7 @@ import DirayaMark from '../../components/DirayaMark';
 import { LogoutIcon, CloseIcon } from '../../components/icons/index.ts';
 
 import { getActiveIndex, navItems } from './teacherNav';
+import { t } from '../../i18n/t';
 
 interface TeacherSidebarProps {
   /** Small screens only: whether the drawer is open. Ignored from lg up. */
@@ -66,19 +67,19 @@ function TeacherSidebar({
   return (
     <aside
       className={`
-        fixed inset-y-0 left-0 z-40
+        fixed inset-y-0 start-0 z-40
         flex w-64 flex-col gap-7
         bg-sidebar px-4 py-6
         will-change-transform
         motion-reduce:transition-none
 
-        lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none
+        lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:rtl:translate-x-0 lg:shadow-none
 
         ${
           isOpen
             ? // Visible at once on opening (so focus can move in); hidden only after sliding out.
               'visible translate-x-0 shadow-2xl transition-[translate,box-shadow] duration-300 ease-out'
-            : 'invisible -translate-x-full transition-[translate,visibility,box-shadow] duration-200 ease-in'
+            : 'invisible -translate-x-full rtl:translate-x-full transition-[translate,visibility,box-shadow] duration-200 ease-in'
         }
       `}
     >
@@ -92,8 +93,10 @@ function TeacherSidebar({
           {/* White, from the link's text-white: the sidebar is dark in both themes. */}
           <DirayaMark className="h-9 w-9" />
           <span className="flex flex-col gap-0.5">
-            <span className="text-xl font-bold leading-none">Diraya</span>
-            <span className="text-[11px] leading-tight text-white/70">For private tutors</span>
+            <span className="text-xl font-bold leading-none">{t('Diraya')}</span>
+            <span className="text-[11px] leading-tight text-white/70">
+              {t('For private tutors')}
+            </span>
           </span>
         </NavLink>
 
@@ -101,7 +104,7 @@ function TeacherSidebar({
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          aria-label="Close menu"
+          aria-label={t('Close menu')}
           className={`
             flex h-11 w-11 shrink-0 items-center justify-center
             rounded-[10px] text-white/70
@@ -115,7 +118,7 @@ function TeacherSidebar({
       </div>
 
       <nav
-        aria-label="Main"
+        aria-label={t('Main')}
         className="relative flex flex-col gap-1"
       >
         {/* Sliding highlight: one pill that glides to the active link */}
@@ -156,7 +159,7 @@ function TeacherSidebar({
             `}
           >
             <ItemIcon className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none" />
-            {label}
+            {t(label)}
           </NavLink>
         ))}
       </nav>
@@ -181,7 +184,7 @@ function TeacherSidebar({
         <button
           type="button"
           onClick={onLogout}
-          aria-label="Log out"
+          aria-label={t('Log out')}
           className={`
             flex h-11 w-11 shrink-0 items-center justify-center
             rounded-[10px] text-white/70

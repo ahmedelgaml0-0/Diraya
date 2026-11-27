@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import MoreHorizontalIcon from '../../../../components/icons/MoreHorizontalIcon';
 import PencilIcon from '../../../../components/icons/PencilIcon';
 import TrashIcon from '../../../../components/icons/TrashIcon';
+import { t } from '../../../../i18n/t';
 
 interface GradeOptionsMenuProps {
   gradeName: string;
@@ -78,7 +79,7 @@ function GradeOptionsMenu({ gradeName, onEdit, onDelete }: GradeOptionsMenuProps
   const itemClasses = `
     flex w-full items-center gap-2.5
     rounded-lg px-3 py-2.5
-    text-left text-sm font-medium
+    text-start text-sm font-medium
     cursor-pointer
     focus-visible:outline-none
   `;
@@ -88,13 +89,13 @@ function GradeOptionsMenu({ gradeName, onEdit, onDelete }: GradeOptionsMenuProps
     // button opens the menu instead of opening the grade.
     <div
       ref={containerRef}
-      className="relative z-10 -mr-3 -mt-2.5"
+      className="relative z-10 -me-3 -mt-2.5"
     >
       <button
         ref={buttonRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        aria-label={`Options for ${gradeName}`}
+        aria-label={t('Options for {name}', { name: gradeName })}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
@@ -115,10 +116,10 @@ function GradeOptionsMenu({ gradeName, onEdit, onDelete }: GradeOptionsMenuProps
           ref={menuRef}
           id={menuId}
           role="menu"
-          aria-label={`Options for ${gradeName}`}
+          aria-label={t('Options for {name}', { name: gradeName })}
           onKeyDown={handleMenuKeyDown}
           className="
-            absolute right-0 top-12 z-20
+            absolute end-0 top-12 z-20
             w-44 p-1.5
             rounded-xl border border-border bg-surface
             shadow-lg shadow-ink/10
@@ -134,7 +135,7 @@ function GradeOptionsMenu({ gradeName, onEdit, onDelete }: GradeOptionsMenuProps
             className={`${itemClasses} text-ink hover:bg-surface-hover focus-visible:bg-surface-hover`}
           >
             <PencilIcon className="h-4 w-4 text-ink-secondary" />
-            Edit
+            {t('Edit')}
           </button>
 
           <button
@@ -144,7 +145,7 @@ function GradeOptionsMenu({ gradeName, onEdit, onDelete }: GradeOptionsMenuProps
             className={`${itemClasses} text-danger hover:bg-danger-tint focus-visible:bg-danger-tint`}
           >
             <TrashIcon className="h-4 w-4" />
-            Delete
+            {t('Delete')}
           </button>
         </div>
       )}

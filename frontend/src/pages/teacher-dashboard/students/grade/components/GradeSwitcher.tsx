@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { isAbortError } from '../../../../../api/apiClient';
 import { getGrades, type GradeSummary } from '../../../../../api/students/grades';
 import CheckCircleIcon from '../../../../../components/icons/CheckCircleIcon';
+import { t } from '../../../../../i18n/t';
 
 interface GradeSwitcherProps {
   currentGradeId: string;
@@ -95,7 +96,7 @@ function GradeSwitcher({ currentGradeId, currentGradeName }: GradeSwitcherProps)
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
-        aria-label={`${currentGradeName}, switch grade`}
+        aria-label={t('{grade}, switch grade', { grade: currentGradeName })}
         className="
           flex h-9 min-w-0 max-w-full items-center gap-1.5
           rounded-lg border border-border bg-surface px-2.5
@@ -126,10 +127,10 @@ function GradeSwitcher({ currentGradeId, currentGradeName }: GradeSwitcherProps)
           ref={menuRef}
           id={menuId}
           role="menu"
-          aria-label="Your grades"
+          aria-label={t('Your grades')}
           onKeyDown={handleMenuKeyDown}
           className="
-            absolute left-0 top-[calc(100%+6px)] z-30
+            absolute start-0 top-[calc(100%+6px)] z-30
             max-h-80 w-64 overflow-y-auto p-1.5
             rounded-xl border border-border bg-surface
             shadow-lg shadow-ink/10
@@ -138,10 +139,14 @@ function GradeSwitcher({ currentGradeId, currentGradeName }: GradeSwitcherProps)
             motion-reduce:transition-none
           "
         >
-          {!grades && !failed && <p className="px-3 py-2.5 text-sm text-ink-muted">Loading…</p>}
+          {!grades && !failed && (
+            <p className="px-3 py-2.5 text-sm text-ink-muted">{t('Loading…')}</p>
+          )}
 
           {failed && (
-            <p className="px-3 py-2.5 text-sm text-ink-secondary">Couldn’t load your grades.</p>
+            <p className="px-3 py-2.5 text-sm text-ink-secondary">
+              {t('Couldn’t load your grades.')}
+            </p>
           )}
 
           {grades?.map((grade) => {

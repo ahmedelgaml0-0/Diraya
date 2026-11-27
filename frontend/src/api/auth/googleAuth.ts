@@ -1,4 +1,5 @@
 import type { User } from '../../context/AuthContext';
+import { localeHeader, t, translateServerText } from '../../i18n/t';
 
 type GoogleLoginInput = {
   // The one-time authorization code from Google's sign-in window.
@@ -16,7 +17,7 @@ const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
 
 export async function googleLoginRequest(input: GoogleLoginInput): Promise<User> {
   if (!apiUrl) {
-    throw new Error('The API URL is not configured.');
+    throw new Error(t('The API URL is not configured.'));
   }
 
   let response: Response;
@@ -27,25 +28,30 @@ export async function googleLoginRequest(input: GoogleLoginInput): Promise<User>
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
+        ...localeHeader(),
       },
       body: JSON.stringify(input),
     });
   } catch {
-    throw new Error('Could not reach the server. Please check your connection.');
+    throw new Error(t('Could not reach the server. Please check your connection.'));
   }
 
   const data: GoogleLoginResponse | null = await response.json().catch(() => null);
 
   if (!response.ok) {
     if (response.status >= 500) {
-      throw new Error('Google sign-in is temporarily unavailable. Please try again.');
+      throw new Error(t('Google sign-in is temporarily unavailable. Please try again.'));
     }
 
-    throw new Error(data?.message ?? 'Google sign-in failed. Please try again.');
+    throw new Error(
+      data?.message
+        ? translateServerText(data.message)
+        : t('Google sign-in failed. Please try again.')
+    );
   }
 
   if (!data?.user) {
-    throw new Error('The server returned an invalid login response.');
+    throw new Error(t('The server returned an invalid login response.'));
   }
 
   return data.user;

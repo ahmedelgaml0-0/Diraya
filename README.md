@@ -32,6 +32,7 @@
 - **Reports for parents**: a student update sent on WhatsApp as text, or downloaded as a PDF.
 - **Overview page**: today's classes, papers to mark, overdue payments, recent activity and personal notes.
 - **Accounts**: email + password with email verification and password reset, Google sign-in, a one-click demo, light and dark themes.
+- **Arabic and English**: the whole app, its emails and the parent reports, with a right-to-left layout in Arabic. The language is picked on the sign-in page or in Settings.
 
 ## Screenshots
 
@@ -75,6 +76,7 @@ flowchart LR
 - **All-or-nothing writes.** Multi-step changes (saving an attendance sheet, a password reset, creating a demo account) run in one transaction.
 - **Safe to retry.** Recording a payment carries a request ID, so a double click or a retried request can't charge a student twice.
 - **A private demo per visitor.** Each "Try the demo" creates a separate teacher filled with sample data, so visitors never see each other's changes.
+- **Translations checked by the compiler.** The English text is the translation key, and the keys' type comes from the Arabic dictionary, so a screen with a missing Arabic translation doesn't build.
 
 ## Getting started
 
@@ -150,7 +152,7 @@ npm test --prefix frontend
 ```
 
 <!-- Update the numbers when they change -->
-About 380 backend tests cover the API and the repositories: permissions (another teacher's data), validation, business rules and database constraints. About 90 frontend tests cover the pure logic.
+About 385 backend tests cover the API and the repositories: permissions (another teacher's data), validation, business rules and database constraints. About 110 frontend tests cover the pure logic, in both languages.
 
 ## Project structure
 
@@ -168,6 +170,7 @@ Diraya/
         ├── api/             # requests to the backend
         ├── hooks/           # data loading and writes for the pages
         ├── context/         # auth and theme
+        ├── i18n/            # Arabic dictionary, t(), plurals, date and money formats
         ├── components/      # shared UI
         └── pages/           # sign-in and the teacher dashboard
 ```
@@ -175,7 +178,6 @@ Diraya/
 ## Roadmap
 
 - Student and parent portal
-- Arabic interface with right-to-left layout
 - End-to-end tests with Playwright
 
 ---

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import DirayaMark from './DirayaMark';
 import { primaryButtonClasses } from './formStyles';
+import { t } from '../i18n/t';
 
 type StatusPageProps = {
   code: string;
@@ -14,13 +15,13 @@ type StatusPageProps = {
 function StatusPage({ code, title, message }: StatusPageProps) {
   return (
     <main className="relative flex min-h-screen w-full flex-col bg-page">
-      <header className="absolute left-6 top-6 sm:left-10 sm:top-8 lg:left-14 lg:top-10">
+      <header className="absolute start-6 top-6 sm:start-10 sm:top-8 lg:start-14 lg:top-10">
         <Link
           to="/teacher"
           className="flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <DirayaMark className="h-10 w-10 text-primary-solid dark:text-white" />
-          <span className="text-lg font-bold text-ink sm:text-xl">Diraya</span>
+          <span className="text-lg font-bold text-ink sm:text-xl">{t('Diraya')}</span>
         </Link>
       </header>
 
@@ -41,7 +42,7 @@ function StatusPage({ code, title, message }: StatusPageProps) {
             to="/teacher"
             className={`${primaryButtonClasses} mt-8 inline-flex items-center`}
           >
-            Go to Overview
+            {t('Go to Overview')}
           </Link>
         </div>
       </section>

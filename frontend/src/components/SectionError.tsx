@@ -2,6 +2,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { CONNECTION_COPY, getConnectionProblem } from '../utils/connectionProblem';
 
 import RefreshIcon from './icons/RefreshIcon';
+import { t } from '../i18n/t';
 
 type SectionErrorProps = {
   // What failed, in the words of the place it's used:
@@ -25,8 +26,8 @@ function SectionError({ title, error, onRetry }: SectionErrorProps) {
     problem === 'other'
       ? error instanceof Error
         ? error.message
-        : 'Something went wrong. Please try again.'
-      : CONNECTION_COPY[problem].message;
+        : t('Something went wrong. Please try again.')
+      : t(CONNECTION_COPY[problem].message);
 
   return (
     <section
@@ -50,7 +51,7 @@ function SectionError({ title, error, onRetry }: SectionErrorProps) {
 
       {/* Offline is the person's to fix, so say it first and plainly. */}
       {problem === 'offline' && (
-        <p className="mt-1 text-sm font-semibold text-ink">{CONNECTION_COPY.offline.title}</p>
+        <p className="mt-1 text-sm font-semibold text-ink">{t(CONNECTION_COPY.offline.title)}</p>
       )}
 
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-secondary">{message}</p>
@@ -69,7 +70,7 @@ function SectionError({ title, error, onRetry }: SectionErrorProps) {
         "
       >
         <RefreshIcon className="h-4 w-4 text-ink-secondary" />
-        Try again
+        {t('Try again')}
       </button>
     </section>
   );

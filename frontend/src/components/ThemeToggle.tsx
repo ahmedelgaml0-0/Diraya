@@ -2,6 +2,7 @@ import { useTheme } from '../context/ThemeContext';
 import { resolveTheme } from '../utils/theme';
 import MoonIcon from './icons/MoonIcon';
 import SunIcon from './icons/SunIcon';
+import { t } from '../i18n/t';
 
 /**
  * One-click light/dark switch for the signed-out pages. It saves the same
@@ -12,7 +13,7 @@ function ThemeToggle({ className = '' }: { className?: string }) {
   const { preference, setPreference } = useTheme();
   // "System" counts as whatever the device shows right now
   const isDark = resolveTheme(preference) === 'dark';
-  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  const label = isDark ? t('Switch to light theme') : t('Switch to dark theme');
 
   return (
     <button

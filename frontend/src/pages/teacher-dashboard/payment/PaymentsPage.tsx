@@ -14,6 +14,7 @@ import GradeView from './components/GradeView';
 import MonthSwitcher from './components/MonthSwitcher';
 import RecordPaymentDialog from './components/RecordPaymentDialog';
 import { currentMonth, isValidMonth, type IsoMonth } from './paymentsHelpers';
+import { t } from '../../../i18n/t.ts';
 
 /* ---------------------------------- Page ---------------------------------- */
 
@@ -40,7 +41,7 @@ function PaymentsPage() {
   const gradeParam = searchParams.get('grade');
   const gradeId = grades.some((grade) => grade.id === gradeParam) ? gradeParam : null;
 
-  // ?record=1 opens the dialog, so any link (the navbar's "Record payment")
+  // ?record=1 opens the dialog, so any link (the navbar's t('Record payment'))
   // can open it. Same pattern as the exams page's ?new=1.
   const isRecording = searchParams.get('record') === '1' && grades.length > 0;
   // Who the dialog starts with, when opened from a student's month.
@@ -86,8 +87,8 @@ function PaymentsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Payments"
-        description="What each month should bring in, what came in, and who still owes."
+        title={t('Payments')}
+        description={t('What each month should bring in, what came in, and who still owes.')}
         // Only once there's something to look at: with nothing recorded,
         // the empty state's own button is the one next step.
         actions={
@@ -104,7 +105,7 @@ function PaymentsPage() {
                 className={`${primaryButtonClasses} flex items-center gap-2`}
               >
                 <PlusIcon className="h-[18px] w-[18px]" />
-                Record payment
+                {t('Record payment')}
               </button>
             </div>
           )
@@ -113,13 +114,13 @@ function PaymentsPage() {
 
       {gradesData.status === 'error' ? (
         <SectionError
-          title="We couldn’t load your grades"
+          title={t('We couldn’t load your grades')}
           error={gradesData.loadError}
           onRetry={gradesData.reload}
         />
       ) : overviewData.state.status === 'error' ? (
         <SectionError
-          title="We couldn’t load payments"
+          title={t('We couldn’t load payments')}
           error={overviewData.state.error}
           onRetry={overviewData.reload}
         />
@@ -128,7 +129,7 @@ function PaymentsPage() {
           role="status"
           className="h-[320px] animate-pulse rounded-2xl border border-border bg-surface"
         >
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{t('Loading')}</span>
         </div>
       ) : !overview.hasAnyPayment ? (
         <PaymentsEmptyState
@@ -140,10 +141,10 @@ function PaymentsPage() {
           {grades.length > 1 && (
             <div
               role="group"
-              aria-label="Show by grade"
+              aria-label={t('Show by grade')}
               className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             >
-              {[{ id: null, name: 'All grades' }, ...grades].map((grade) => {
+              {[{ id: null, name: t('All grades') }, ...grades].map((grade) => {
                 const selected = grade.id === gradeId;
 
                 return (
@@ -220,10 +221,11 @@ function PaymentsEmptyState({ hasGrades, onRecord }: { hasGrades: boolean; onRec
 
       {hasGrades ? (
         <>
-          <h2 className="mt-4 text-lg font-bold text-ink">No payments recorded yet</h2>
+          <h2 className="mt-4 text-lg font-bold text-ink">{t('No payments recorded yet')}</h2>
           <p className="mt-1.5 max-w-md text-sm text-ink-secondary">
-            Record what students pay each month. You’ll see what came in, what’s still owed and who
-            hasn’t paid, for every grade.
+            {t(
+              'Record what students pay each month. You’ll see what came in, what’s still owed and who hasn’t paid, for every grade.'
+            )}
           </p>
           <button
             type="button"
@@ -231,21 +233,22 @@ function PaymentsEmptyState({ hasGrades, onRecord }: { hasGrades: boolean; onRec
             className={`${primaryButtonClasses} mt-5 flex items-center gap-2`}
           >
             <PlusIcon className="h-[18px] w-[18px]" />
-            Record your first payment
+            {t('Record your first payment')}
           </button>
         </>
       ) : (
         <>
-          <h2 className="mt-4 text-lg font-bold text-ink">Add a grade first</h2>
+          <h2 className="mt-4 text-lg font-bold text-ink">{t('Add a grade first')}</h2>
           <p className="mt-1.5 max-w-md text-sm text-ink-secondary">
-            Fees are set per grade. Create a grade with its monthly fee and add its students, then
-            come back here.
+            {t(
+              'Fees are set per grade. Create a grade with its monthly fee and add its students, then come back here.'
+            )}
           </p>
           <Link
             to="/teacher/students"
             className={`${primaryButtonClasses} mt-5 flex items-center`}
           >
-            Go to Students
+            {t('Go to Students')}
           </Link>
         </>
       )}

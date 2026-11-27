@@ -14,6 +14,7 @@ import { todayInCairo } from '../../../utils/cairoDate';
 import ExamFormDialog from './components/ExamFormDialog';
 import { MissingMarksBanner, PastExamsTable, UpcomingExams } from './components/ExamSections';
 import { examsMissingMarks, upcomingExams } from './examHelpers';
+import { t } from '../../../i18n/t.ts';
 
 /* ---------------------------------- Page ---------------------------------- */
 
@@ -36,7 +37,7 @@ function ExamsPage() {
 
   // Both the filter and the open dialog live in the URL:
   //   ?grade=1  a refresh, Back, or a shared link keeps the filter
-  //   ?new=1    any button anywhere (the navbar's "Add exam") can open the
+  //   ?new=1    any button anywhere (the navbar's t('Add exam')) can open the
   //             dialog with a plain link, no shared state needed
   const updateParams = (change: (params: URLSearchParams) => void) => {
     setSearchParams(
@@ -97,8 +98,10 @@ function ExamsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Exams & marks"
-        description="Every exam and quiz you’ve set. Open one to see its results or enter marks."
+        title={t('Exams & marks')}
+        description={t(
+          'Every exam and quiz you’ve set. Open one to see its results or enter marks.'
+        )}
         // Hidden while empty: the empty state has its own, bigger button,
         // and two buttons doing the same thing on one screen is noise.
         actions={
@@ -110,7 +113,7 @@ function ExamsPage() {
               className={`${primaryButtonClasses} flex items-center gap-2`}
             >
               <PlusIcon className="h-[18px] w-[18px]" />
-              Add exam
+              {t('Add exam')}
             </button>
           )
         }
@@ -118,13 +121,13 @@ function ExamsPage() {
 
       {examsData.state.status === 'error' ? (
         <SectionError
-          title="We couldn’t load your exams"
+          title={t('We couldn’t load your exams')}
           error={examsData.state.error}
           onRetry={examsData.reload}
         />
       ) : grades.status === 'error' ? (
         <SectionError
-          title="We couldn’t load your grades"
+          title={t('We couldn’t load your grades')}
           error={grades.loadError}
           onRetry={grades.reload}
         />
@@ -135,7 +138,7 @@ function ExamsPage() {
           role="status"
           className="h-[260px] animate-pulse rounded-2xl border border-border bg-surface"
         >
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{t('Loading')}</span>
         </div>
       ) : exams.length === 0 ? (
         <ExamsEmptyState
@@ -148,10 +151,10 @@ function ExamsPage() {
           {examGrades.length > 1 && (
             <div
               role="group"
-              aria-label="Show exams by grade"
+              aria-label={t('Show exams by grade')}
               className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
             >
-              {[{ id: null, name: 'All grades' }, ...examGrades].map((grade) => {
+              {[{ id: null, name: t('All grades') }, ...examGrades].map((grade) => {
                 const selected = grade.id === gradeId;
 
                 return (
@@ -214,9 +217,11 @@ function ExamsEmptyState({ hasGrades, onAddExam }: { hasGrades: boolean; onAddEx
 
       {hasGrades ? (
         <>
-          <h2 className="mt-4 text-lg font-bold text-ink">No exams yet</h2>
+          <h2 className="mt-4 text-lg font-bold text-ink">{t('No exams yet')}</h2>
           <p className="mt-1.5 max-w-sm text-sm text-ink-secondary">
-            Add an exam or a quiz for a grade. You’ll enter marks group by group after it’s held.
+            {t(
+              'Add an exam or a quiz for a grade. You’ll enter marks group by group after it’s held.'
+            )}
           </p>
           <button
             type="button"
@@ -224,20 +229,22 @@ function ExamsEmptyState({ hasGrades, onAddExam }: { hasGrades: boolean; onAddEx
             className={`${primaryButtonClasses} mt-5 flex items-center gap-2`}
           >
             <PlusIcon className="h-[18px] w-[18px]" />
-            Add your first exam
+            {t('Add your first exam')}
           </button>
         </>
       ) : (
         <>
-          <h2 className="mt-4 text-lg font-bold text-ink">Add a grade first</h2>
+          <h2 className="mt-4 text-lg font-bold text-ink">{t('Add a grade first')}</h2>
           <p className="mt-1.5 max-w-sm text-sm text-ink-secondary">
-            Every exam belongs to a grade. Create one and add its students, then come back here.
+            {t(
+              'Every exam belongs to a grade. Create one and add its students, then come back here.'
+            )}
           </p>
           <Link
             to="/teacher/students"
             className={`${primaryButtonClasses} mt-5 flex items-center`}
           >
-            Go to Students
+            {t('Go to Students')}
           </Link>
         </>
       )}

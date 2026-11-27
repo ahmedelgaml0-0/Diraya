@@ -5,6 +5,7 @@ import EmptyHint from '../components/EmptyHint';
 import SectionCard from '../components/SectionCard';
 import { formatMonth, groupAttendanceByMonth } from '../profileFormat';
 import type { ProfileOutletContext } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 // /teacher/students/:studentId/attendance — every session, one block per
 // month, newest month first, each with its own "attended X of Y".
@@ -14,10 +15,11 @@ function AttendanceTab() {
 
   if (months.length === 0) {
     return (
-      <SectionCard title="Attendance history">
+      <SectionCard title={t('Attendance history')}>
         <EmptyHint>
-          Nothing yet. Each time you take attendance for this student’s group, the session appears
-          here.
+          {t(
+            'Nothing yet. Each time you take attendance for this student’s group, the session appears here.'
+          )}
         </EmptyHint>
       </SectionCard>
     );

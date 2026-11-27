@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { formErrorClasses, primaryButtonClasses } from '../../../../components/formStyles';
 
 import { NOTE_MAX_LENGTH } from '../notesRules';
+import { t } from '../../../../i18n/t.ts';
 
 interface NoteComposerProps {
   /** "page": a roomy box with a counter. "compact": one line, for the Home card. */
@@ -33,7 +34,7 @@ function NoteComposer({ variant, onAdd }: NoteComposerProps) {
       await onAdd(trimmed);
       setText('');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Couldn’t save the note.');
+      setError(caught instanceof Error ? caught.message : t('Couldn’t save the note.'));
     } finally {
       setIsSaving(false);
     }
@@ -63,11 +64,12 @@ function NoteComposer({ variant, onAdd }: NoteComposerProps) {
       }
     >
       <label htmlFor={fieldId} className="sr-only">
-        Write a note
+        {t('Write a note')}
       </label>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <textarea
+          dir="auto"
           id={fieldId}
           // field-sizing: the box grows with the text in browsers that support it.
           rows={isPage ? 2 : 1}
@@ -77,7 +79,7 @@ function NoteComposer({ variant, onAdd }: NoteComposerProps) {
           maxLength={NOTE_MAX_LENGTH}
           disabled={isSaving}
           placeholder={
-            isPage ? 'Write a note… (Enter to save, Shift+Enter for a new line)' : 'Write a quick note…'
+            isPage ? t('Write a note… (Enter to save, Shift+Enter for a new line)') : t('Write a quick note…')
           }
           className={`
             w-full resize-none [field-sizing:content]
@@ -101,7 +103,7 @@ function NoteComposer({ variant, onAdd }: NoteComposerProps) {
         disabled={!canSave}
         className={`${primaryButtonClasses} shrink-0 ${isPage ? 'sm:mb-6' : ''}`}
       >
-        {isSaving ? 'Saving…' : isPage ? 'Add note' : 'Add'}
+        {isSaving ? t('Saving…') : isPage ? t('Add note') : t('Add')}
       </button>
 
       {error && (

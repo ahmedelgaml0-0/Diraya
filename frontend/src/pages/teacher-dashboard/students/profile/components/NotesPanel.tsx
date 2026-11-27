@@ -7,6 +7,7 @@ import { formatShortDate } from '../profileFormat';
 import type { TeacherNote } from '../profileTypes';
 
 import EmptyHint from './EmptyHint';
+import { t } from '../../../../../i18n/t';
 
 interface NotesPanelProps {
   notes: TeacherNote[];
@@ -39,7 +40,7 @@ function NotesPanel({ notes, onAddNote }: NotesPanelProps) {
       await onAddNote(trimmed);
       setText('');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Couldn’t save the note.');
+      setError(caught instanceof Error ? caught.message : t('Couldn’t save the note.'));
     } finally {
       setIsSaving(false);
     }
@@ -49,16 +50,16 @@ function NotesPanel({ notes, onAddNote }: NotesPanelProps) {
     <div className="flex flex-col gap-3">
       <p className="flex items-center gap-1.5 text-xs text-ink-muted">
         <LockIcon className="h-3.5 w-3.5" />
-        Private. Never shared with parents.
+        {t('Private. Never shared with parents.')}
       </p>
 
       {notes.length === 0 ? (
         <EmptyHint>
-          No notes yet. Anything you write here stays between you and this page.
+          {t('No notes yet. Anything you write here stays between you and this page.')}
         </EmptyHint>
       ) : (
         <ul
-          aria-label="Notes"
+          aria-label={t('Notes')}
           className="flex flex-col gap-2.5"
         >
           {notes.map((note) => (
@@ -67,7 +68,12 @@ function NotesPanel({ notes, onAddNote }: NotesPanelProps) {
               className="flex flex-col gap-1 rounded-[10px] bg-page px-3.5 py-3"
             >
               {/* pre-line keeps the line breaks the teacher typed. */}
-              <p className="whitespace-pre-line text-sm leading-relaxed text-ink">{note.text}</p>
+              <p
+                dir="auto"
+                className="whitespace-pre-line text-sm leading-relaxed text-ink"
+              >
+                {note.text}
+              </p>
               <time
                 dateTime={note.createdAt}
                 className="text-xs text-ink-muted"
@@ -87,16 +93,17 @@ function NotesPanel({ notes, onAddNote }: NotesPanelProps) {
           htmlFor={fieldId}
           className="text-[13px] font-semibold text-ink"
         >
-          Add a note
+          {t('Add a note')}
         </label>
         <textarea
+          dir="auto"
           id={fieldId}
           rows={2}
           value={text}
           onChange={(event) => setText(event.target.value)}
           maxLength={NOTE_MAX_LENGTH}
           disabled={isSaving}
-          placeholder="Only you can see this"
+          placeholder={t('Only you can see this')}
           className="resize-y rounded-[10px] border border-border bg-surface px-3 py-2.5 text-sm text-ink outline-none placeholder:text-ink-muted focus:border-primary focus:ring-[3px] focus:ring-primary-tint"
         />
         {error && (
@@ -112,7 +119,7 @@ function NotesPanel({ notes, onAddNote }: NotesPanelProps) {
           disabled={!trimmed || isSaving}
           className={`${primaryButtonClasses} self-end`}
         >
-          {isSaving ? 'Saving…' : 'Save note'}
+          {isSaving ? t('Saving…') : t('Save note')}
         </button>
       </form>
     </div>

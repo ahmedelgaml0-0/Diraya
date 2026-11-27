@@ -15,6 +15,7 @@ import {
 } from '../../api/auth/passwordReset.ts';
 
 import AuthTextField from '../teacher-signIn/components/AuthTextField.tsx';
+import { t } from '../../i18n/t';
 
 /* -------------------------------------------------------------------------- */
 /* Types and constants                                                        */
@@ -44,7 +45,7 @@ const validateFields = (password: string, confirmPassword: string): FieldErrors 
   if (passwordProblem) errors.password = passwordProblem;
 
   if (confirmPassword !== password) {
-    errors.confirmPassword = 'Passwords do not match';
+    errors.confirmPassword = t('Passwords do not match');
   }
 
   return errors;
@@ -141,7 +142,7 @@ function TeacherResetPassword() {
         setStatus('invalid');
       } else {
         setSubmitError(
-          error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+          error instanceof Error ? error.message : t('Something went wrong. Please try again.')
         );
       }
 
@@ -159,7 +160,7 @@ function TeacherResetPassword() {
           className="flex flex-col items-center gap-4 py-10"
         >
           <div className="w-10 h-10 rounded-full border-4 border-border border-t-[#3431E4] animate-spin" />
-          <p className="text-sm font-medium text-ink-muted">Checking your reset link...</p>
+          <p className="text-sm font-medium text-ink-muted">{t('Checking your reset link...')}</p>
         </div>
       </AuthPageShell>
     );
@@ -183,13 +184,13 @@ function TeacherResetPassword() {
         </span>
 
         <h1 className="mt-4 text-2xl font-bold leading-tight text-ink">
-          {isInvalid ? 'This link no longer works' : "We couldn't check your link"}
+          {isInvalid ? t('This link no longer works') : t("We couldn't check your link")}
         </h1>
 
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
           {isInvalid
-            ? 'Reset links work once and expire after 30 minutes. Request a new one and use it straight away.'
-            : 'The server could not be reached. Check your connection and try again.'}
+            ? t('Reset links work once and expire after 30 minutes. Request a new one and use it straight away.')
+            : t('The server could not be reached. Check your connection and try again.')}
         </p>
 
         {isInvalid ? (
@@ -198,7 +199,7 @@ function TeacherResetPassword() {
             state={{ openForgotPassword: true }}
             className={`${primaryButtonClasses} mt-6`}
           >
-            Request a new link
+            {t('Request a new link')}
           </Link>
         ) : (
           <button
@@ -206,7 +207,7 @@ function TeacherResetPassword() {
             onClick={() => window.location.reload()}
             className={`${primaryButtonClasses} mt-6`}
           >
-            Try again
+            {t('Try again')}
           </button>
         )}
 
@@ -215,7 +216,7 @@ function TeacherResetPassword() {
             to={SIGN_IN_PATH}
             className={textLinkClasses}
           >
-            Back to sign in
+            {t('Back to sign in')}
           </Link>
         </p>
       </AuthPageShell>
@@ -225,12 +226,14 @@ function TeacherResetPassword() {
   return (
     <AuthPageShell>
       <h1 className="text-2xl font-bold leading-tight text-ink sm:text-3xl">
-        Choose a new password
+        {t('Choose a new password')}
       </h1>
 
       <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-        Use at least {PASSWORD_LENGTH.min} characters. You'll be signed out on all devices and can
-        sign in again with the new password.
+        {t(
+          "Use at least {min} characters. You'll be signed out on all devices and can sign in again with the new password.",
+          { min: PASSWORD_LENGTH.min }
+        )}
       </p>
 
       {submitError && (
@@ -259,12 +262,12 @@ function TeacherResetPassword() {
       >
         <AuthTextField
           id="new-password"
-          label="New password"
+          label={t('New password')}
           icon={LockIcon}
           type="password"
           name="new-password"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder={t('At least 8 characters')}
           value={password}
           error={fieldErrors.password}
           disabled={isSubmitting}
@@ -279,12 +282,12 @@ function TeacherResetPassword() {
         <AuthTextField
           className="mt-5"
           id="confirm-new-password"
-          label="Confirm new password"
+          label={t('Confirm new password')}
           icon={LockIcon}
           type="password"
           name="confirm-new-password"
           autoComplete="new-password"
-          placeholder="Type it again"
+          placeholder={t('Type it again')}
           value={confirmPassword}
           error={fieldErrors.confirmPassword}
           disabled={isSubmitting}
@@ -305,10 +308,10 @@ function TeacherResetPassword() {
           {isSubmitting ? (
             <>
               <PencilLoader />
-              <span aria-live="polite">Saving...</span>
+              <span aria-live="polite">{t('Saving...')}</span>
             </>
           ) : (
-            'Save new password'
+            t('Save new password')
           )}
         </button>
       </form>
@@ -318,7 +321,7 @@ function TeacherResetPassword() {
           to={SIGN_IN_PATH}
           className={textLinkClasses}
         >
-          Back to sign in
+          {t('Back to sign in')}
         </Link>
       </p>
     </AuthPageShell>

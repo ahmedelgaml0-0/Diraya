@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 
+import { emailLocaleFrom } from '../../../utils/emailLocale';
 import { setAuthCookie } from '../auth.cookie';
 import { verifyEmail, resendVerificationEmail } from './auth.emailVerification.service';
 
@@ -35,7 +36,7 @@ export function resendVerification(req: Request, res: Response): void {
     message: 'If this email is waiting to be confirmed, a new link has been sent.',
   });
 
-  resendVerificationEmail(email).catch((error) => {
+  resendVerificationEmail(email, emailLocaleFrom(req.get('accept-language'))).catch((error) => {
     console.error('Resending the verification email failed:', error);
   });
 }

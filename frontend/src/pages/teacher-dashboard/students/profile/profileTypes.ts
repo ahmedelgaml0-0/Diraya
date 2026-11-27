@@ -1,4 +1,5 @@
 import type { StudentProfileData } from '../../../../hooks/students/useStudentProfile';
+import type { Locale } from '../../../../i18n/locale';
 
 // The data shapes live where the data comes from: the API file (what the
 // server sends) and the hook (how the page holds it). They're re-exported
@@ -27,7 +28,8 @@ export type ProfileActions = {
   deleteStudent: () => void;
   shareWithParent: () => void;
   // Builds the 3-month PDF report and saves it.
-  downloadReport: () => void;
+  // In the screen's language unless a locale is given (the share dialog's).
+  downloadReport: (locale?: Locale) => void;
   recordPayment: () => void;
   // Resolves when saved; throws (ApiError) when the server refuses.
   addNote: (text: string) => Promise<void>;

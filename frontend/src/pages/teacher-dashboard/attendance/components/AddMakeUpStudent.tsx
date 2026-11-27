@@ -4,6 +4,7 @@ import type { AttendanceGroupOption, SheetStudent } from '../../../../api/attend
 import PlusIcon from '../../../../components/icons/PlusIcon';
 import { secondaryButtonClasses } from '../../../../components/formStyles';
 import { useMakeUpCandidates } from '../../../../hooks/attendance/useMakeUpCandidates';
+import { t } from '../../../../i18n/t';
 
 interface AddMakeUpStudentProps {
   gradeId: string;
@@ -50,7 +51,7 @@ function AddMakeUpStudent({
         className="flex h-11 items-center gap-2 rounded-[10px] px-2 text-sm font-semibold text-primary hover:bg-primary-tint disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <PlusIcon className="h-4 w-4" />
-        Add a student
+        {t('Add a student')}
       </button>
     );
   }
@@ -84,7 +85,7 @@ function AddMakeUpStudent({
           htmlFor={selectId}
           className="text-[13px] font-semibold text-ink"
         >
-          Student of this grade, not on this sheet
+          {t('Student of this grade, not on this sheet')}
         </label>
         <select
           id={selectId}
@@ -95,12 +96,12 @@ function AddMakeUpStudent({
         >
           <option value="">
             {candidates.status === 'loading' || candidates.status === 'idle'
-              ? 'Loading students…'
+              ? t('Loading students…')
               : candidates.status === 'error'
-                ? 'Couldn’t load students'
+                ? t('Couldn’t load students')
                 : options.length === 0
-                  ? 'Everyone in this grade is on the sheet'
-                  : 'Choose a student'}
+                  ? t('Everyone in this grade is on the sheet')
+                  : t('Choose a student')}
           </option>
           {options.map((student) => (
             <option
@@ -119,7 +120,7 @@ function AddMakeUpStudent({
           onClick={() => setIsOpen(false)}
           className={secondaryButtonClasses}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -127,7 +128,7 @@ function AddMakeUpStudent({
           disabled={!pickedId}
           className={`${secondaryButtonClasses} text-primary`}
         >
-          Add
+          {t('Add')}
         </button>
       </div>
     </div>

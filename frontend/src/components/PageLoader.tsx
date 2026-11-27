@@ -1,4 +1,5 @@
 import { useDelayedFlag } from '../hooks/useDelayedFlag';
+import { t } from '../i18n/t';
 
 /**
  * Placeholder shown while a dashboard page is loading.
@@ -16,7 +17,7 @@ function PageLoader() {
       role="status"
       className="flex animate-pulse flex-col gap-6"
     >
-      <span className="sr-only">Loading page</span>
+      <span className="sr-only">{t('Loading page')}</span>
 
       <div className="h-24 rounded-2xl bg-primary-tint" />
 

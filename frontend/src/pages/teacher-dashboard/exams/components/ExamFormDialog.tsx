@@ -11,6 +11,9 @@ import {
   secondaryButtonClasses,
 } from '../../../../components/formStyles';
 import { isValidIsoDay } from '../../../../utils/cairoDate';
+import { toLatinDigits } from '../../../../i18n/format.ts';
+import { t } from '../../../../i18n/t.ts';
+import { plural } from '../../../../i18n/plurals.ts';
 
 interface ExamFormDialogProps {
   // Pass an exam to edit it; leave it out to add a new one.
@@ -53,18 +56,20 @@ function validate(values: { title: string; heldOn: string; maxMark: string; pass
   const maxMark = parseMark(values.maxMark);
   const passMark = parseMark(values.passMark);
 
-  if (!title) errors.title = 'Give the exam a name.';
+  if (!title) errors.title = t('Give the exam a name.');
   else if (title.length > TITLE_MAX_LENGTH)
-    errors.title = `Keep the name under ${TITLE_MAX_LENGTH} characters.`;
+    errors.title = t('Keep the name under {length}.', {
+      length: plural(TITLE_MAX_LENGTH, 'character'),
+    });
 
-  if (!isValidIsoDay(values.heldOn)) errors.heldOn = 'Pick the day of the exam.';
+  if (!isValidIsoDay(values.heldOn)) errors.heldOn = t('Pick the day of the exam.');
 
   if (maxMark === null || !Number.isInteger(maxMark) || maxMark < 1 || maxMark > MAX_MARK_LIMIT)
-    errors.maxMark = `A whole number from 1 to ${MAX_MARK_LIMIT}.`;
+    errors.maxMark = t('A whole number from 1 to {max}.', { max: MAX_MARK_LIMIT });
 
-  if (passMark === null || !isHalfStep(passMark)) errors.passMark = 'A mark like 20 or 20.5.';
+  if (passMark === null || !isHalfStep(passMark)) errors.passMark = t('A mark like 20 or 20.5.');
   else if (maxMark !== null && !errors.maxMark && (passMark <= 0 || passMark > maxMark))
-    errors.passMark = `More than 0, up to ${maxMark}.`;
+    errors.passMark = t('More than 0, up to {max}.', { max: maxMark });
 
   return { errors, maxMark: maxMark ?? 0, passMark: passMark ?? 0 };
 }
@@ -87,7 +92,7 @@ function ExamFormDialog({
   const [gradeId, setGradeId] = useState(exam?.grade.id ?? defaultGradeId ?? grades[0]?.id ?? '');
   const [heldOn, setHeldOn] = useState(exam?.heldOn ?? today);
   const [maxMark, setMaxMark] = useState(exam ? String(exam.maxMark) : '20');
-  // null = "not touched": the pass mark follows half of "Out of". Once the
+  // null = "not touched": the pass mark follows half of t('Out of'). Once the
   // teacher types their own, it stops following. Derived, not synced by an
   // effect: there's never a moment where the two disagree.
   // An existing exam's pass mark was chosen already, so it starts as custom.
@@ -148,7 +153,7 @@ function ExamFormDialog({
     } catch (error) {
       console.error(error);
 
-      // Lowering "Out of" below marks already entered: the server refuses,
+      // Lowering t('Out of') below marks already entered: the server refuses,
       // and the message belongs on that field.
       if (error instanceof ApiError && error.code === 'SCORES_ABOVE_MAX_MARK') {
         setErrors({ maxMark: error.message });
@@ -158,7 +163,7 @@ function ExamFormDialog({
       }
 
       setFormError(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t('Something went wrong. Please try again.')
       );
       setIsSaving(false);
     }
@@ -190,9 +195,11 @@ function ExamFormDialog({
 
   return (
     <DialogShell
-      title={isEditing ? 'Edit exam' : 'Add exam'}
+      title={isEditing ? t('Edit exam') : t('Add exam')}
       description={
-        isEditing ? undefined : 'For a whole grade. You enter marks group by group after it’s held.'
+        isEditing
+          ? undefined
+          : t('For a whole grade. You enter marks group by group after it’s held.')
       }
       onRequestClose={requestClose}
       isBusy={isSaving}
@@ -217,7 +224,7 @@ function ExamFormDialog({
             htmlFor={`${id}-title`}
             className={labelClasses}
           >
-            Name
+            {t('Name')}
           </label>
           <input
             ref={titleRef}
@@ -227,7 +234,7 @@ function ExamFormDialog({
               setTitle(event.target.value);
               clearError('title');
             }}
-            placeholder="e.g. Unit 4 test"
+            placeholder={t('e.g. Unit 4 test')}
             autoComplete="off"
             {...fieldProps('title')}
           />
@@ -240,7 +247,7 @@ function ExamFormDialog({
           disabled={isSaving}
           className="flex flex-col gap-1.5"
         >
-          <legend className={`${labelClasses} mb-1.5`}>Type</legend>
+          <legend className={`${labelClasses} mb-1.5`}>{t('Type')}</legend>
           <div className="grid grid-cols-2 gap-2">
             {(['exam', 'quiz'] as const).map((option) => (
               <label
@@ -264,7 +271,7 @@ function ExamFormDialog({
                   onChange={() => setKind(option)}
                   className="accent-primary"
                 />
-                {option === 'exam' ? 'Exam' : 'Quiz'}
+                {option === 'exam' ? t('Exam') : t('Quiz')}
               </label>
             ))}
           </div>
@@ -277,7 +284,7 @@ function ExamFormDialog({
               htmlFor={`${id}-grade`}
               className={labelClasses}
             >
-              Grade
+              {t('Grade')}
             </label>
             {exam ? (
               // Shown, not editable: the results belong to this grade's
@@ -295,7 +302,7 @@ function ExamFormDialog({
                   id={`${id}-grade-hint`}
                   className="text-xs text-ink-muted"
                 >
-                  An exam stays with its grade.
+                  {t('An exam stays with its grade.')}
                 </p>
               </>
             ) : (
@@ -323,7 +330,7 @@ function ExamFormDialog({
               htmlFor={`${id}-heldOn`}
               className={labelClasses}
             >
-              Date
+              {t('Date')}
             </label>
             {/* Past days are allowed: a teacher may record an exam they
                 already held on paper. */}
@@ -346,14 +353,14 @@ function ExamFormDialog({
               htmlFor={`${id}-maxMark`}
               className={labelClasses}
             >
-              Out of
+              {t('Out of')}
             </label>
             <input
               type="text"
               inputMode="numeric"
               value={maxMark}
               onChange={(event) => {
-                setMaxMark(event.target.value);
+                setMaxMark(toLatinDigits(event.target.value));
                 clearError('maxMark');
                 // The pass mark may follow it, so its old error is stale too.
                 if (customPassMark === null) clearError('passMark');
@@ -368,14 +375,14 @@ function ExamFormDialog({
               htmlFor={`${id}-passMark`}
               className={labelClasses}
             >
-              Pass mark
+              {t('Pass mark')}
             </label>
             <input
               type="text"
               inputMode="decimal"
               value={passMark}
               onChange={(event) => {
-                setCustomPassMark(event.target.value);
+                setCustomPassMark(toLatinDigits(event.target.value));
                 clearError('passMark');
               }}
               {...fieldProps('passMark')}
@@ -383,7 +390,9 @@ function ExamFormDialog({
             {errors.passMark
               ? fieldError('passMark')
               : customPassMark === null && (
-                  <p className="text-xs text-ink-muted">Half of “Out of” unless you change it.</p>
+                  <p className="text-xs text-ink-muted">
+                    {t('Half of “Out of” unless you change it.')}
+                  </p>
                 )}
           </div>
         </div>
@@ -395,7 +404,7 @@ function ExamFormDialog({
             disabled={isSaving}
             className={secondaryButtonClasses}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="submit"
@@ -403,7 +412,7 @@ function ExamFormDialog({
             aria-busy={isSaving}
             className={primaryButtonClasses}
           >
-            {isSaving ? 'Saving…' : isEditing ? 'Save' : 'Add exam'}
+            {isSaving ? t('Saving…') : isEditing ? t('Save') : t('Add exam')}
           </button>
         </div>
       </form>

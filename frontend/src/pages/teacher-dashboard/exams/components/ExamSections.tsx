@@ -15,6 +15,8 @@ import {
   toneOf,
   whenLabel,
 } from '../examHelpers';
+import { t } from '../../../../i18n/t';
+import { plural } from '../../../../i18n/plurals';
 
 // The three sections of the exams list page, kept in one file for now.
 // Each can move to its own file later without changing anything else.
@@ -52,11 +54,15 @@ export function MissingMarksBanner({ exams }: { exams: ExamSummary[] }) {
     >
       <AlertTriangleIcon className="h-5 w-5 shrink-0" />
       <span className="min-w-[200px] flex-1 text-sm">
-        <strong>Marks still missing</strong> · {first.title}, {first.grade.name}: {left}{' '}
-        {left === 1 ? 'student' : 'students'} not entered yet
-        {rest.length > 0 && ` (and ${rest.length} more ${rest.length === 1 ? 'exam' : 'exams'})`}
+        <strong>{t('Marks still missing')}</strong> ·{' '}
+        {t('{exam}, {grade}: {students} not entered yet', {
+          exam: first.title,
+          grade: first.grade.name,
+          students: plural(left, 'student'),
+        })}
+        {rest.length > 0 && ` ${t('(and {exams} more)', { exams: plural(rest.length, 'exam') })}`}
       </span>
-      <span className="text-sm font-bold">Enter them →</span>
+      <span className="text-sm font-bold">{t('Enter them →')}</span>
     </Link>
   );
 }
@@ -69,10 +75,12 @@ export function UpcomingExams({ exams, today }: { exams: ExamSummary[]; today: s
       aria-labelledby="upcoming-title"
       className="flex flex-col gap-3"
     >
-      <SectionTitle id="upcoming-title">Upcoming</SectionTitle>
+      <SectionTitle id="upcoming-title">{t('Upcoming')}</SectionTitle>
 
       {exams.length === 0 ? (
-        <p className="text-sm text-ink-secondary">Nothing scheduled. Add an exam to plan ahead.</p>
+        <p className="text-sm text-ink-secondary">
+          {t('Nothing scheduled. Add an exam to plan ahead.')}
+        </p>
       ) : (
         // auto-fill: as many 280px+ cards per row as fit, from phone to desktop.
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5">
@@ -104,7 +112,8 @@ export function UpcomingExams({ exams, today }: { exams: ExamSummary[]; today: s
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate text-base font-bold text-ink">{exam.title}</span>
                     <span className="truncate text-[13px] text-ink-secondary">
-                      {exam.grade.name} · {KIND_LABEL[exam.kind]} · out of {exam.maxMark}
+                      {exam.grade.name} · {t(KIND_LABEL[exam.kind])} ·{' '}
+                      {t('out of {max}', { max: exam.maxMark })}
                     </span>
                     <span className="text-xs font-semibold text-primary">
                       {/* The tile is hidden from screen readers, so the date is said here. */}
@@ -131,7 +140,7 @@ function NoData() {
   return (
     <span className="text-sm text-ink-muted">
       <span aria-hidden="true">—</span>
-      <span className="sr-only">no marks yet</span>
+      <span className="sr-only">{t('no marks yet')}</span>
     </span>
   );
 }
@@ -165,7 +174,7 @@ function EnteredCell({ entered, total }: { entered: number; total: number }) {
       <span
         className={`text-[13px] font-semibold ${isDone ? 'text-ink-secondary' : 'text-warning'}`}
       >
-        {entered} of {total}
+        {t('{entered} of {total}', { entered, total })}
       </span>
       <span
         aria-hidden="true"
@@ -188,10 +197,10 @@ export function PastExamsTable({ exams }: { exams: ExamSummary[] }) {
       aria-labelledby="past-title"
       className="flex flex-col gap-3"
     >
-      <SectionTitle id="past-title">Past</SectionTitle>
+      <SectionTitle id="past-title">{t('Past')}</SectionTitle>
 
       {exams.length === 0 ? (
-        <p className="text-sm text-ink-secondary">No exams held yet.</p>
+        <p className="text-sm text-ink-secondary">{t('No exams held yet.')}</p>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div
@@ -202,16 +211,16 @@ export function PastExamsTable({ exams }: { exams: ExamSummary[] }) {
               md:grid ${COLUMNS}
             `}
           >
-            <span>Exam</span>
-            <span>Grade</span>
-            <span>Average</span>
-            <span>Failed</span>
-            <span>Full marks</span>
-            <span>Entered</span>
+            <span>{t('Exam')}</span>
+            <span>{t('Grade')}</span>
+            <span>{t('Average')}</span>
+            <span>{t('Failed')}</span>
+            <span>{t('Full marks')}</span>
+            <span>{t('Entered')}</span>
             <span />
           </div>
 
-          <ul aria-label="Past exams">
+          <ul aria-label={t('Past exams')}>
             {exams.map((exam) => {
               const { averagePercent, failed, fullMarks, entered, total } = exam.results;
 
@@ -234,8 +243,8 @@ export function PastExamsTable({ exams }: { exams: ExamSummary[] }) {
                         {exam.title}
                       </span>
                       <span className="truncate text-xs text-ink-muted">
-                        {shortDay.format(asDate(exam.heldOn))} · {KIND_LABEL[exam.kind]} · out of{' '}
-                        {exam.maxMark}
+                        {shortDay.format(asDate(exam.heldOn))} · {t(KIND_LABEL[exam.kind])} ·{' '}
+                        {t('out of {max}', { max: exam.maxMark })}
                         {/* Phones: the grade has no column, so it goes here. */}
                         <span className="md:hidden"> · {exam.grade.name}</span>
                       </span>
@@ -243,14 +252,16 @@ export function PastExamsTable({ exams }: { exams: ExamSummary[] }) {
                       {/* Phones: the numbers that matter most, on one line. */}
                       <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary md:hidden">
                         <span className="flex items-center gap-1">
-                          Average <AverageCell percent={averagePercent} />
+                          {t('Average')} <AverageCell percent={averagePercent} />
                         </span>
                         {failed > 0 && (
-                          <span className="font-semibold text-danger">{failed} failed</span>
+                          <span className="font-semibold text-danger">
+                            {t('{count} failed', { count: failed })}
+                          </span>
                         )}
                         {entered < total && (
                           <span className="font-semibold text-warning">
-                            {total - entered} missing
+                            {t('{count} missing', { count: total - entered })}
                           </span>
                         )}
                       </span>
@@ -258,29 +269,29 @@ export function PastExamsTable({ exams }: { exams: ExamSummary[] }) {
 
                     {/* Tablet and up: one column each. */}
                     <span className="hidden truncate text-sm text-ink-secondary md:block">
-                      <span className="sr-only">Grade: </span>
+                      <span className="sr-only">{t('Grade:')} </span>
                       {exam.grade.name}
                     </span>
 
                     <span className="hidden md:block">
-                      <span className="sr-only">Average: </span>
+                      <span className="sr-only">{t('Average:')} </span>
                       <AverageCell percent={averagePercent} />
                     </span>
 
                     <span
                       className={`hidden text-sm font-bold tabular-nums md:block ${failed > 0 ? 'text-danger' : 'text-ink-secondary'}`}
                     >
-                      <span className="sr-only">Failed: </span>
+                      <span className="sr-only">{t('Failed:')} </span>
                       {failed}
                     </span>
 
                     <span className="hidden text-sm font-semibold tabular-nums text-ink md:block">
-                      <span className="sr-only">Full marks: </span>
+                      <span className="sr-only">{t('Full marks:')} </span>
                       {fullMarks}
                     </span>
 
                     <span className="hidden md:block">
-                      <span className="sr-only">Entered: </span>
+                      <span className="sr-only">{t('Entered:')} </span>
                       <EnteredCell
                         entered={entered}
                         total={total}

@@ -5,9 +5,11 @@ import type { GradeSummary } from '../../../../api/students/grades';
 import CalendarIcon from '../../../../components/icons/CalendarIcon';
 import CheckCircleIcon from '../../../../components/icons/CheckCircleIcon';
 import AlertTriangleIcon from '../../../../components/icons/AlertTriangleIcon';
-import { getSessionLabel, isLowAttendance, pluralize } from '../../../../utils/formatSession';
+import { getSessionLabel, isLowAttendance } from '../../../../utils/formatSession';
 
 import GradeOptionsMenu from './GradeOptionsMenu';
+import { t } from '../../../../i18n/t';
+import { plural } from '../../../../i18n/plurals';
 
 interface GradeCardProps {
   grade: GradeSummary;
@@ -95,7 +97,7 @@ function GradeCard({ grade, onEdit, onDelete }: GradeCardProps) {
           </h2>
 
           <p className="text-sm font-medium text-ink-secondary">
-            {pluralize(grade.studentCount, 'student')} · {pluralize(grade.groupCount, 'group')}
+            {plural(grade.studentCount, 'student')} · {plural(grade.groupCount, 'group')}
           </p>
         </div>
 
@@ -108,7 +110,7 @@ function GradeCard({ grade, onEdit, onDelete }: GradeCardProps) {
 
       <div className="flex flex-col gap-2.5 border-t border-border pt-4">
         <SessionRow
-          label="Next session"
+          label={t('Next session')}
           tone={next ? 'upcoming' : 'none'}
           icon={<CalendarIcon className={iconClasses} />}
         >
@@ -119,13 +121,13 @@ function GradeCard({ grade, onEdit, onDelete }: GradeCardProps) {
             </span>
           ) : (
             <span className="text-[15px] font-medium text-ink-secondary">
-              No sessions scheduled
+              {t('No sessions scheduled')}
             </span>
           )}
         </SessionRow>
 
         <SessionRow
-          label="Last session"
+          label={t('Last session')}
           tone={last ? (isLow ? 'low' : 'good') : 'none'}
           icon={
             isLow ? (
@@ -137,12 +139,18 @@ function GradeCard({ grade, onEdit, onDelete }: GradeCardProps) {
         >
           {last && lastSession ? (
             <span className="text-[15px] font-semibold text-ink">
-              {last.day} · {lastSession.presentCount} of {lastSession.totalCount} present
+              {last.day} ·{' '}
+              {t('{present} of {total} present', {
+                present: lastSession.presentCount,
+                total: lastSession.totalCount,
+              })}
               {/* Colour alone can't carry meaning, so low attendance is also said in words. */}
-              {isLow && <span className="sr-only"> (low attendance)</span>}
+              {isLow && <span className="sr-only"> {t('(low attendance)')}</span>}
             </span>
           ) : (
-            <span className="text-[15px] font-medium text-ink-secondary">No sessions yet</span>
+            <span className="text-[15px] font-medium text-ink-secondary">
+              {t('No sessions yet')}
+            </span>
           )}
         </SessionRow>
       </div>

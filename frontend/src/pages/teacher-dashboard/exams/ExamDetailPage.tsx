@@ -19,6 +19,7 @@ import {
 } from './components/ExamDetailSections';
 import ExamFormDialog from './components/ExamFormDialog';
 import { spreadOf, summarizeResults } from './examHelpers';
+import { t } from '../../../i18n/t.ts';
 
 const SORTS: ResultsSort[] = ['lowest', 'highest', 'name'];
 
@@ -113,17 +114,17 @@ function ExamDetailPage() {
 
   if (state.status === 'not-found') {
     return (
-      <PageFrame title="Exam">
+      <PageFrame title={t('Exam')}>
         <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
-          <h1 className="text-lg font-bold text-ink">This exam doesn’t exist any more</h1>
+          <h1 className="text-lg font-bold text-ink">{t('This exam doesn’t exist any more')}</h1>
           <p className="max-w-sm text-sm text-ink-secondary">
-            It may have been deleted, or the link is old.
+            {t('It may have been deleted, or the link is old.')}
           </p>
           <Link
             to="/teacher/exams"
             className="mt-3 flex h-11 items-center rounded-[10px] border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Back to exams
+            {t('Back to exams')}
           </Link>
         </section>
       </PageFrame>
@@ -132,9 +133,9 @@ function ExamDetailPage() {
 
   if (state.status === 'error') {
     return (
-      <PageFrame title="Exam">
+      <PageFrame title={t('Exam')}>
         <SectionError
-          title="We couldn’t load this exam"
+          title={t('We couldn’t load this exam')}
           error={state.error}
           onRetry={reload}
         />
@@ -144,7 +145,7 @@ function ExamDetailPage() {
 
   if (!detail || !derived) {
     return (
-      <PageFrame title="Exam">
+      <PageFrame title={t('Exam')}>
         <DetailSkeleton />
       </PageFrame>
     );
@@ -241,14 +242,14 @@ function PageFrame({ title, children }: { title: string; children: ReactNode }) 
   return (
     <div className="flex flex-col gap-5">
       <nav
-        aria-label="Breadcrumb"
+        aria-label={t('Breadcrumb')}
         className="flex min-w-0 items-center gap-2 text-sm"
       >
         <Link
           to="/teacher/exams"
           className="shrink-0 font-semibold text-ink-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Exams &amp; marks
+          {t('Exams & marks')}
         </Link>
         <span
           aria-hidden="true"
@@ -279,7 +280,7 @@ function DetailSkeleton() {
       role="status"
       className="flex animate-pulse flex-col gap-5"
     >
-      <span className="sr-only">Loading the exam</span>
+      <span className="sr-only">{t('Loading the exam')}</span>
       <div className="h-[110px] rounded-2xl border border-border bg-surface" />
       <div className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4">
         {[0, 1, 2, 3].map((tile) => (

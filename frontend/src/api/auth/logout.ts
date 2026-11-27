@@ -1,4 +1,5 @@
 import { postJson } from './authRequest';
+import { t } from '../../i18n/t';
 
 // Ends the session on the server and clears the cookie.
 //
@@ -8,6 +9,6 @@ export async function logoutRequest(): Promise<void> {
   const response = await postJson('/auth/logout');
 
   if (!response.ok) {
-    throw new Error('Could not sign out. Please try again.');
+    throw new Error(t('Could not sign out. Please try again.'));
   }
 }

@@ -1,3 +1,4 @@
+import { localeHeader, t, translateServerText } from '../i18n/t';
 // One helper for every dashboard request (grades, students, payments...).
 //
 // It follows the same rules as authRequest.ts:
@@ -62,7 +63,7 @@ export async function apiRequest<T>(
   { body, signal }: RequestOptions = {}
 ): Promise<T> {
   if (!apiUrl) {
-    throw new ApiError('The API URL is not configured.', 0);
+    throw new ApiError(t('The API URL is not configured.'), 0);
   }
 
   const hasBody = body !== undefined;
@@ -74,7 +75,7 @@ export async function apiRequest<T>(
       method,
       // Sends and accepts the session cookie.
       credentials: 'include',
-      headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
+      headers: hasBody ? { 'Content-Type': 'application/json', ...localeHeader() } : localeHeader(),
       body: hasBody ? JSON.stringify(body) : undefined,
       signal,
     });
@@ -83,7 +84,7 @@ export async function apiRequest<T>(
       throw error;
     }
 
-    throw new ApiError(CONNECTION_ERROR, 0);
+    throw new ApiError(t(CONNECTION_ERROR), 0);
   }
 
   // 204 No Content (for example a successful delete) has no body to read.
@@ -94,22 +95,22 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 401) {
-    throw new ApiError(SESSION_EXPIRED_ERROR, 401, 'UNAUTHENTICATED');
+    throw new ApiError(t(SESSION_EXPIRED_ERROR), 401, 'UNAUTHENTICATED');
   }
 
   if (response.status === 429) {
-    throw new ApiError(RATE_LIMIT_ERROR, 429, 'TOO_MANY_REQUESTS');
+    throw new ApiError(t(RATE_LIMIT_ERROR), 429, 'TOO_MANY_REQUESTS');
   }
 
   if (response.status >= 500) {
-    throw new ApiError(SERVER_ERROR, response.status);
+    throw new ApiError(t(SERVER_ERROR), response.status);
   }
 
   // A 4xx answer: use the server's message and code when it sent them.
   const payload = (data ?? {}) as ErrorPayload;
 
   throw new ApiError(
-    typeof payload.message === 'string' ? payload.message : REQUEST_ERROR,
+    typeof payload.message === 'string' ? translateServerText(payload.message) : t(REQUEST_ERROR),
     response.status,
     typeof payload.code === 'string' ? payload.code : null
   );

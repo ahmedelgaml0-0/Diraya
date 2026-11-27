@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Card from '../../../../components/Card';
 
 import { teacherActions } from '../../teacherActions';
+import { t } from '../../../../i18n/t';
 
 // Picked from the shared action list: the navbar's main button is always one
 // of these, so both stay in step when an action is renamed or moved.
@@ -16,7 +17,7 @@ const actions = [
 /** Shortcuts to the things a teacher does most often. */
 function QuickActions() {
   return (
-    <Card title="Quick actions">
+    <Card title={t('Quick actions')}>
       <div className="grid grid-cols-2 gap-2.5 p-5">
         {actions.map(({ to, label, icon: ActionIcon }) => (
           <Link
@@ -32,7 +33,7 @@ function QuickActions() {
             "
           >
             <ActionIcon className="h-[22px] w-[22px] text-primary" />
-            {label}
+            {t(label)}
           </Link>
         ))}
       </div>

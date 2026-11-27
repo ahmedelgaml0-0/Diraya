@@ -15,6 +15,9 @@ import DiscardChangesDialog from '../attendance/components/DiscardChangesDialog'
 
 import MarkEntryRow, { type MarkEntry } from './components/MarkEntryRow';
 import { asDate, examPath, formatMark, shortDay } from './examHelpers';
+import { isolate, t } from '../../../i18n/t.ts';
+import { tRich } from '../../../i18n/rich.tsx';
+import { plural } from '../../../i18n/plurals.ts';
 
 /* --------------------------------- Rules ---------------------------------- */
 
@@ -39,9 +42,9 @@ function entryError(entry: MarkEntry, exam: Exam): string | null {
   if (entry.absent || entry.text.trim() === '') return null;
 
   const mark = parseMark(entry.text);
-  if (mark === null) return 'Type a number, like 31.5.';
-  if (!Number.isInteger(mark * 2)) return 'Use whole or half marks, like 31.5.';
-  if (mark > exam.maxMark) return `The highest mark is ${exam.maxMark}.`;
+  if (mark === null) return t('Type a number, like 31.5.');
+  if (!Number.isInteger(mark * 2)) return t('Use whole or half marks, like 31.5.');
+  if (mark > exam.maxMark) return t('The highest mark is {max}.', { max: exam.maxMark });
   return null;
 }
 
@@ -230,7 +233,7 @@ function EnterMarksPage() {
     } catch (error) {
       console.error(error);
       setSaveError(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t('Something went wrong. Please try again.')
       );
     } finally {
       setIsSaving(false);
@@ -243,11 +246,11 @@ function EnterMarksPage() {
     return (
       <PageFrame
         backTo="/teacher/exams"
-        backLabel="Exams & marks"
+        backLabel={t('Exams & marks')}
       >
         <Notice
-          title="This exam doesn’t exist any more"
-          text="It may have been deleted, or the link is old."
+          title={t('This exam doesn’t exist any more')}
+          text={t('It may have been deleted, or the link is old.')}
         />
       </PageFrame>
     );
@@ -257,10 +260,10 @@ function EnterMarksPage() {
     return (
       <PageFrame
         backTo="/teacher/exams"
-        backLabel="Exams & marks"
+        backLabel={t('Exams & marks')}
       >
         <SectionError
-          title="We couldn’t load this exam"
+          title={t('We couldn’t load this exam')}
           error={state.error}
           onRetry={reload}
         />
@@ -272,7 +275,7 @@ function EnterMarksPage() {
     return (
       <PageFrame
         backTo="/teacher/exams"
-        backLabel="Exams & marks"
+        backLabel={t('Exams & marks')}
       >
         <MarksSkeleton />
       </PageFrame>
@@ -290,8 +293,11 @@ function EnterMarksPage() {
         backLabel={exam.title}
       >
         <Notice
-          title={`${exam.title} is on ${shortDay.format(asDate(exam.heldOn))}`}
-          text="You can enter marks from the exam day."
+          title={t('{exam} is on {day}', {
+            exam: exam.title,
+            day: shortDay.format(asDate(exam.heldOn)),
+          })}
+          text={t('You can enter marks from the exam day.')}
         />
       </PageFrame>
     );
@@ -304,8 +310,8 @@ function EnterMarksPage() {
         backLabel={exam.title}
       >
         <Notice
-          title="No students on this exam"
-          text={`Add students to ${exam.grade.name} first.`}
+          title={t('No students on this exam')}
+          text={t('Add students to {grade} first.', { grade: exam.grade.name })}
         />
       </PageFrame>
     );
@@ -320,10 +326,12 @@ function EnterMarksPage() {
       backLabel={exam.title}
     >
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">Enter marks</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t('Enter marks')}</h1>
         <p className="text-sm text-ink-secondary">
-          {exam.title} · out of {exam.maxMark}. Type a mark or tap <strong>A</strong> for absent;
-          Enter jumps to the next student.
+          {t('{exam} · out of {max}.', { exam: exam.title, max: exam.maxMark })}{' '}
+          {tRich('Type a mark or tap {absent} for absent; Enter jumps to the next student.', {
+            absent: <strong>{t('A')}</strong>,
+          })}
         </p>
       </header>
 
@@ -333,7 +341,7 @@ function EnterMarksPage() {
             htmlFor="marks-group"
             className="text-xs font-semibold uppercase tracking-wide text-ink-muted"
           >
-            Group
+            {t('Group')}
           </label>
           <select
             id="marks-group"
@@ -347,8 +355,10 @@ function EnterMarksPage() {
                 key={item.id}
                 value={item.id}
               >
-                {item.name} · {item.rows.length} students
-                {item.left > 0 ? ` · ${item.left} left` : ' · done'}
+                {isolate(item.name)} · {plural(item.rows.length, 'student')}
+                {item.left > 0
+                  ? ` · ${t('{count} left', { count: item.left })}`
+                  : ` · ${t('done')}`}
               </option>
             ))}
           </select>
@@ -356,12 +366,12 @@ function EnterMarksPage() {
       )}
 
       <section
-        aria-label={`Marks for ${group.name}`}
+        aria-label={t('Marks for {group}', { group: group.name })}
         className="rounded-2xl border border-border bg-surface"
       >
         <ul
           ref={listRef}
-          aria-label="Marks"
+          aria-label={t('Marks')}
         >
           {rows.map(({ row, entry, error, isChanged }) => (
             <MarkEntryRow
@@ -394,13 +404,21 @@ function EnterMarksPage() {
               aria-live="polite"
               className="text-sm font-semibold tabular-nums text-ink-secondary"
             >
-              {counts.entered} entered · {counts.absent} absent
-              {counts.left > 0 && <span className="text-warning"> · {counts.left} left</span>}
-              {counts.invalid > 0 && (
-                <span className="text-danger"> · {counts.invalid} to fix</span>
+              {t('{count} entered', { count: counts.entered })} ·{' '}
+              {t('{count} absent', { count: counts.absent })}
+              {counts.left > 0 && (
+                <span className="text-warning"> · {t('{count} left', { count: counts.left })}</span>
               )}
-              {justSaved && <span className="font-medium text-success"> · Saved</span>}
-              {isDirty && <span className="font-medium text-warning"> · Unsaved changes</span>}
+              {counts.invalid > 0 && (
+                <span className="text-danger">
+                  {' '}
+                  · {t('{count} to fix', { count: counts.invalid })}
+                </span>
+              )}
+              {justSaved && <span className="font-medium text-success"> · {t('Saved')}</span>}
+              {isDirty && (
+                <span className="font-medium text-warning"> · {t('Unsaved changes')}</span>
+              )}
             </p>
 
             <button
@@ -410,7 +428,7 @@ function EnterMarksPage() {
               aria-busy={isSaving}
               className={`${primaryButtonClasses} min-w-[140px] flex-1 sm:flex-none`}
             >
-              {isSaving ? 'Saving…' : 'Save marks'}
+              {isSaving ? t('Saving…') : t('Save marks')}
             </button>
           </div>
 
@@ -423,14 +441,17 @@ function EnterMarksPage() {
                   onClick={() => goToGroup(nextGroup.id)}
                   className="cursor-pointer text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  Next: {nextGroup.name} ({nextGroup.left} left) →
+                  {t('Next: {group} ({count} left) →', {
+                    group: nextGroup.name,
+                    count: nextGroup.left,
+                  })}
                 </button>
               )}
               <Link
                 to={backTo}
                 className="text-ink-secondary hover:text-primary hover:underline"
               >
-                See the results
+                {t('See the results')}
               </Link>
             </div>
           )}
@@ -466,7 +487,13 @@ function PageFrame({
         to={backTo}
         className="flex w-fit items-center gap-1 text-sm font-semibold text-ink-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        <span aria-hidden="true">←</span> {backLabel}
+        <span
+          aria-hidden="true"
+          className="inline-block rtl:-scale-x-100"
+        >
+          ←
+        </span>{' '}
+        {backLabel}
       </Link>
       {children}
     </div>
@@ -493,7 +520,7 @@ function MarksSkeleton() {
       role="status"
       className="flex animate-pulse flex-col gap-4"
     >
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t('Loading')}</span>
       <div className="h-14 rounded-2xl bg-surface" />
       <div className="h-[420px] rounded-2xl border border-border bg-surface" />
     </div>

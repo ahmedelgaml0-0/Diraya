@@ -8,9 +8,11 @@ import ForgotPasswordModal from './components/ForgotPasswordModal';
 import DirayaLogo from './components/DirayaLogo';
 
 import CloseIcon from '../../components/icons/CloseIcon';
+import LanguageToggle from '../../components/LanguageToggle';
 import ThemeToggle from '../../components/ThemeToggle';
 
 import { useAuth, type User } from '../../context/AuthContext';
+import { t } from '../../i18n/t';
 
 // Same key SignInLeftSection uses to pick its welcome message.
 const HAS_VISITED_KEY = 'diraya_hasVisited';
@@ -157,27 +159,28 @@ const TeacherSignIn = () => {
       >
         <DirayaLogo />
 
-        {/* Top-right controls: the theme switch on every screen, plus the
-            small-screen sign-in toggle beside it */}
+        {/* Top-end controls: the language and theme switches on every screen,
+            plus the small-screen sign-in toggle beside them */}
         <div
           className="
             absolute
             top-7
-            right-5
+            end-5
             z-20
 
             flex
             items-center
             gap-2
 
-            sm:right-[calc(50%-268px)]
-            md:right-[max(2.5rem,calc(50%-350px))]
+            sm:end-[calc(50%-268px)]
+            md:end-[max(2.5rem,calc(50%-350px))]
 
             lg:top-9
-            lg:right-8
-            xl:right-10
+            lg:end-8
+            xl:end-10
           "
         >
+          <LanguageToggle />
           <ThemeToggle />
 
           {/* Form open: X closes it. Form closed: a labelled button opens it. */}
@@ -221,7 +224,7 @@ const TeacherSignIn = () => {
               }
             `}
           >
-            {isLoggingIn ? <CloseIcon /> : 'Sign in'}
+            {isLoggingIn ? <CloseIcon /> : t('Sign in')}
           </button>
         </div>
       </div>
@@ -231,7 +234,7 @@ const TeacherSignIn = () => {
         onSignUp={openSignUp}
         onForgotPassword={openForgotPassword}
         onAuthSuccess={handleAuthSuccess}
-        notice={arrival.passwordWasReset ? PASSWORD_RESET_NOTICE : null}
+        notice={arrival.passwordWasReset ? t(PASSWORD_RESET_NOTICE) : null}
       />
 
       <SignInRightSection

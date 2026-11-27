@@ -10,6 +10,7 @@ import {
 } from '../../../../../components/formStyles';
 import { formatMoney } from '../profileFormat';
 import type { StudentProfileData } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 interface DeleteStudentDialogProps {
   data: StudentProfileData;
@@ -58,10 +59,12 @@ function DeleteStudentDialog({ data, onConfirm, onClose }: DeleteStudentDialogPr
 
       setError(
         caught instanceof ApiError && caught.code === 'STUDENT_HAS_PAYMENTS'
-          ? 'A payment was recorded for this student after this page loaded. Reload the page to see it before deleting.'
+          ? t(
+              'A payment was recorded for this student after this page loaded. Reload the page to see it before deleting.'
+            )
           : caught instanceof Error
             ? caught.message
-            : 'Something went wrong. Please try again.'
+            : t('Something went wrong. Please try again.')
       );
       setIsDeleting(false);
     }
@@ -70,7 +73,7 @@ function DeleteStudentDialog({ data, onConfirm, onClose }: DeleteStudentDialogPr
   return (
     <DialogShell
       role="alertdialog"
-      title={`Delete ${profile.name}?`}
+      title={t('Delete {name}?', { name: profile.name })}
       description={`All of ${firstName}’s data goes with them: attendance, marks, payments and notes. This can’t be undone.`}
       onRequestClose={requestClose}
       isBusy={isDeleting}
@@ -98,9 +101,9 @@ function DeleteStudentDialog({ data, onConfirm, onClose }: DeleteStudentDialogPr
         {owed > 0 && (
           <p className="rounded-xl border border-danger/30 bg-danger-tint px-4 py-3.5 text-sm text-ink">
             <strong className="block text-[15px] text-danger">
-              {firstName} still owes {formatMoney(owed)}.
+              {t('{name} still owes {amount}.', { name: firstName, amount: formatMoney(owed) })}
             </strong>
-            Deleting them deletes this debt too: it won’t be tracked anywhere.
+            {t('Deleting them deletes this debt too: it won’t be tracked anywhere.')}
           </p>
         )}
 
@@ -112,7 +115,7 @@ function DeleteStudentDialog({ data, onConfirm, onClose }: DeleteStudentDialogPr
             disabled={isDeleting}
             className={secondaryButtonClasses}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -121,7 +124,7 @@ function DeleteStudentDialog({ data, onConfirm, onClose }: DeleteStudentDialogPr
             aria-busy={isDeleting}
             className={dangerButtonClasses}
           >
-            {isDeleting ? 'Deleting…' : 'Delete student'}
+            {isDeleting ? t('Deleting…') : t('Delete student')}
           </button>
         </div>
       </div>

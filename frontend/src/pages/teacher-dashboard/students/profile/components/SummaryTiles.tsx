@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { pluralize } from '../../../../../utils/formatSession';
-
 import {
   ATTENDANCE_STATUS,
   PAYMENT_STATUS,
@@ -12,10 +10,12 @@ import {
   toneOf,
 } from '../profileFormat';
 import type { StudentSummary } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
+import { plural } from '../../../../../i18n/plurals';
 
 interface TileProps {
   label: string;
-  // The big value. null: "no data yet", shown as a dash.
+  // The big value. null: t('no data yet'), shown as a dash.
   value: ReactNode | null;
   detail: ReactNode;
 }
@@ -28,7 +28,7 @@ function Tile({ label, value, detail }: TileProps) {
         {value ?? (
           <span className="text-ink-muted">
             <span aria-hidden="true">—</span>
-            <span className="sr-only">no data yet</span>
+            <span className="sr-only">{t('no data yet')}</span>
           </span>
         )}
       </span>
@@ -38,7 +38,7 @@ function Tile({ label, value, detail }: TileProps) {
 }
 
 // The four numbers a teacher checks first. Each tile reads one part of
-// `summary`, and each has a "no data yet" form for a new student.
+// `summary`, and each has a t('no data yet') form for a new student.
 function SummaryTiles({ summary }: { summary: StudentSummary }) {
   const { attendance, marks, currentFee, lastSession } = summary;
 
@@ -46,12 +46,12 @@ function SummaryTiles({ summary }: { summary: StudentSummary }) {
 
   return (
     <section
-      aria-label="Summary"
+      aria-label={t('Summary')}
       // 2 per row on phones, 4 on wide screens.
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
       <Tile
-        label="Attendance"
+        label={t('Attendance')}
         value={
           attendance.rate === null ? null : (
             <span className={TONE_TEXT[toneOf(attendance.rate)]}>{attendance.rate}%</span>
@@ -59,24 +59,30 @@ function SummaryTiles({ summary }: { summary: StudentSummary }) {
         }
         detail={
           attendance.total === 0
-            ? 'No sessions yet'
-            : `${attendance.attended} of ${pluralize(attendance.total, 'session')}`
+            ? t('No sessions yet')
+            : t('{attended} of {sessions}', {
+                attended: attendance.attended,
+                sessions: plural(attendance.total, 'session'),
+              })
         }
       />
 
       <Tile
-        label="Average mark"
+        label={t('Average mark')}
         value={marks.average === null ? null : `${marks.average}%`}
         detail={
           marks.examCount === 0 ? (
-            'No exams yet'
+            t('No exams yet')
           ) : (
             <>
-              {pluralize(marks.examCount, 'exam')}
+              {plural(marks.examCount, 'exam')}
               {change !== null && change !== 0 && (
                 <span className={`font-semibold ${change > 0 ? 'text-success' : 'text-danger'}`}>
                   {' '}
-                  · {change > 0 ? 'up' : 'down'} {Math.abs(change)} points
+                  ·{' '}
+                  {change > 0
+                    ? t('up {points}', { points: plural(Math.abs(change), 'point') })
+                    : t('down {points}', { points: plural(Math.abs(change), 'point') })}
                 </span>
               )}
             </>
@@ -87,36 +93,41 @@ function SummaryTiles({ summary }: { summary: StudentSummary }) {
       <Tile
         label={
           currentFee
-            ? `${formatMonth(currentFee.month, { withYear: false })} fee`
-            : 'This month’s fee'
+            ? t('{month} fee', { month: formatMonth(currentFee.month, { withYear: false }) })
+            : t('This month’s fee')
         }
         value={
           currentFee ? (
             <span
               className={`inline-flex rounded-full px-3 py-1 align-middle text-sm font-bold ${PAYMENT_STATUS[currentFee.status].classes}`}
             >
-              {PAYMENT_STATUS[currentFee.status].label}
+              {t(PAYMENT_STATUS[currentFee.status].label)}
             </span>
           ) : null
         }
         detail={
           currentFee
-            ? `${formatMoney(currentFee.amountPaid)} of ${formatMoney(currentFee.amountDue)}`
-            : 'No fees recorded yet'
+            ? t('{paid} of {due}', {
+                paid: formatMoney(currentFee.amountPaid),
+                due: formatMoney(currentFee.amountDue),
+              })
+            : t('No fees recorded yet')
         }
       />
 
       <Tile
-        label="Last session"
+        label={t('Last session')}
         value={
           lastSession ? (
-            <span className="text-xl font-bold">{ATTENDANCE_STATUS[lastSession.status].label}</span>
+            <span className="text-xl font-bold">
+              {t(ATTENDANCE_STATUS[lastSession.status].label)}
+            </span>
           ) : null
         }
         detail={
           lastSession
             ? `${formatLongDate(lastSession.heldAt)} · ${lastSession.groupName}`
-            : 'No sessions yet'
+            : t('No sessions yet')
         }
       />
     </section>

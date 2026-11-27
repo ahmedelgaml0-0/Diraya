@@ -11,6 +11,9 @@ import {
   secondaryButtonClasses,
 } from '../../../../../components/formStyles';
 import { formatPhone, isValidEgyptMobile, normalizePhone } from '../../../../../utils/phone';
+import { t } from '../../../../../i18n/t';
+import { toLatinDigits } from '../../../../../i18n/format.ts';
+import { plural } from '../../../../../i18n/plurals';
 
 // One form, two jobs: adding and editing share every field and rule, so
 // they can't drift apart. Each mode sends what its endpoint takes.
@@ -100,19 +103,23 @@ function StudentFormDialog(props: StudentFormDialogProps) {
 
     const found: FieldErrors = {};
 
-    if (!name) found.fullName = 'Enter the student’s name.';
+    if (!name) found.fullName = t('Enter the student’s name.');
     else if (name.length > NAME_MAX_LENGTH)
-      found.fullName = `Keep the name under ${NAME_MAX_LENGTH} characters.`;
+      found.fullName = t('Keep the name under {length}.', {
+        length: plural(NAME_MAX_LENGTH, 'character'),
+      });
 
-    if (!parent) found.parentPhone = 'Enter a parent’s mobile number.';
-    else if (!isValidEgyptMobile(parent)) found.parentPhone = PHONE_HINT;
+    if (!parent) found.parentPhone = t('Enter a parent’s mobile number.');
+    else if (!isValidEgyptMobile(parent)) found.parentPhone = t(PHONE_HINT);
 
-    if (own && !isValidEgyptMobile(own)) found.phone = PHONE_HINT;
+    if (own && !isValidEgyptMobile(own)) found.phone = t(PHONE_HINT);
 
-    if (!groupId) found.groupId = 'Pick the student’s group.';
+    if (!groupId) found.groupId = t('Pick the student’s group.');
 
     if (note.length > NOTES_MAX_LENGTH)
-      found.notes = `Keep notes under ${NOTES_MAX_LENGTH} characters.`;
+      found.notes = t('Keep notes under {length}.', {
+        length: plural(NOTES_MAX_LENGTH, 'character'),
+      });
 
     setErrors(found);
     setFormError(null);
@@ -152,10 +159,10 @@ function StudentFormDialog(props: StudentFormDialogProps) {
       console.error(error);
 
       if (error instanceof ApiError && error.code === 'GROUP_NOT_FOUND') {
-        setErrors({ groupId: 'This group no longer exists. Pick another one.' });
+        setErrors({ groupId: t('This group no longer exists. Pick another one.') });
       } else {
         setFormError(
-          error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+          error instanceof Error ? error.message : t('Something went wrong. Please try again.')
         );
       }
 
@@ -164,15 +171,22 @@ function StudentFormDialog(props: StudentFormDialogProps) {
   };
 
   const labelClasses = 'text-sm font-semibold text-ink';
-  const optional = <span className="font-normal text-ink-muted">(optional)</span>;
+  const optional = <span className="font-normal text-ink-muted">{t('(optional)')}</span>;
 
   return (
     <DialogShell
-      title={isEdit ? 'Edit student' : 'Add student'}
+      title={isEdit ? t('Edit student') : t('Add student')}
       description={
         isEdit
-          ? `In ${gradeName}. A new group takes their attendance from now on; past sessions stay as they were.`
-          : `To ${gradeName}. You can add the rest of their details later, from their profile.`
+          ? t(
+              'In {grade}. A new group takes their attendance from now on; past sessions stay as they were.',
+              {
+                grade: gradeName,
+              }
+            )
+          : t('To {grade}. You can add the rest of their details later, from their profile.', {
+              grade: gradeName,
+            })
       }
       onRequestClose={requestClose}
       isBusy={isSaving}
@@ -198,7 +212,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
             htmlFor={ids.fullName}
             className={labelClasses}
           >
-            Full name
+            {t('Full name')}
           </label>
           <input
             ref={nameRef}
@@ -210,7 +224,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               clearError('fullName');
             }}
             disabled={isSaving}
-            placeholder="e.g. Omar Adel Mahmoud"
+            placeholder={t('e.g. Omar Adel Mahmoud')}
             autoComplete="off"
             maxLength={NAME_MAX_LENGTH + 10}
             aria-invalid={Boolean(errors.fullName)}
@@ -234,7 +248,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               htmlFor={ids.parentPhone}
               className={labelClasses}
             >
-              Parent’s mobile
+              {t('Parent’s mobile')}
             </label>
             <input
               ref={parentPhoneRef}
@@ -243,7 +257,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               inputMode="tel"
               value={parentPhone}
               onChange={(event) => {
-                setParentPhone(event.target.value);
+                setParentPhone(toLatinDigits(event.target.value));
                 clearError('parentPhone');
               }}
               disabled={isSaving}
@@ -268,7 +282,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               htmlFor={ids.phone}
               className={labelClasses}
             >
-              Student’s mobile {optional}
+              {t('Student’s mobile')} {optional}
             </label>
             <input
               ref={phoneRef}
@@ -277,7 +291,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               inputMode="tel"
               value={phone}
               onChange={(event) => {
-                setPhone(event.target.value);
+                setPhone(toLatinDigits(event.target.value));
                 clearError('phone');
               }}
               disabled={isSaving}
@@ -303,7 +317,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
             htmlFor={ids.groupId}
             className={labelClasses}
           >
-            Group
+            {t('Group')}
           </label>
           {/* A native <select>: works with keyboard, screen readers and the
               phone's own picker for free. */}
@@ -332,7 +346,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
             id={`${ids.groupId}-hint`}
             className={`text-[13px] ${errors.groupId ? 'text-danger' : 'text-ink-secondary'}`}
           >
-            {errors.groupId ?? groupHint ?? 'Their attendance is taken with this group.'}
+            {errors.groupId ?? groupHint ?? t('Their attendance is taken with this group.')}
           </p>
         </div>
 
@@ -343,9 +357,10 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               htmlFor={ids.notes}
               className={labelClasses}
             >
-              Notes {optional}
+              {t('Notes')} {optional}
             </label>
             <textarea
+              dir="auto"
               id={ids.notes}
               value={notes}
               onChange={(event) => {
@@ -354,14 +369,14 @@ function StudentFormDialog(props: StudentFormDialogProps) {
               }}
               disabled={isSaving}
               rows={3}
-              placeholder="Only you can see these. e.g. sibling of Salma, pays in cash"
+              placeholder={t('Only you can see these. e.g. sibling of Salma, pays in cash')}
               aria-invalid={Boolean(errors.notes)}
               aria-describedby={`${ids.notes}-count`}
               className={`${inputClasses(Boolean(errors.notes))} h-auto resize-y py-3`}
             />
             <p
               id={`${ids.notes}-count`}
-              className={`text-right text-[13px] ${errors.notes ? 'text-danger' : 'text-ink-muted'}`}
+              className={`text-end text-[13px] ${errors.notes ? 'text-danger' : 'text-ink-muted'}`}
             >
               {errors.notes ?? `${notes.trim().length}/${NOTES_MAX_LENGTH}`}
             </p>
@@ -375,7 +390,7 @@ function StudentFormDialog(props: StudentFormDialogProps) {
             disabled={isSaving}
             className={secondaryButtonClasses}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="submit"
@@ -385,11 +400,11 @@ function StudentFormDialog(props: StudentFormDialogProps) {
           >
             {isEdit
               ? isSaving
-                ? 'Saving…'
-                : 'Save changes'
+                ? t('Saving…')
+                : t('Save changes')
               : isSaving
-                ? 'Adding…'
-                : 'Add student'}
+                ? t('Adding…')
+                : t('Add student')}
           </button>
         </div>
       </form>

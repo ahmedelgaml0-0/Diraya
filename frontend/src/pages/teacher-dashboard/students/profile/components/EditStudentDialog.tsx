@@ -6,6 +6,7 @@ import type { GroupSummary } from '../../../../../api/students/groups';
 import type { StudentDetails } from '../../../../../api/students/students';
 import StudentFormDialog from '../../grade/components/StudentFormDialog';
 import type { StudentProfile } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 interface EditStudentDialogProps {
   profile: StudentProfile;
@@ -44,9 +45,9 @@ function EditStudentDialog({ profile, onSubmit, onClose }: EditStudentDialogProp
       groups={groups}
       groupHint={
         groupsStatus === 'loading'
-          ? 'Loading the grade’s other groups…'
+          ? t('Loading the grade’s other groups…')
           : groupsStatus === 'failed'
-            ? 'Couldn’t load the other groups. You can still change the rest.'
+            ? t('Couldn’t load the other groups. You can still change the rest.')
             : undefined
       }
       student={{

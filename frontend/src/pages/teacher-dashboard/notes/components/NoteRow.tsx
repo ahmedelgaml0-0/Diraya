@@ -10,6 +10,7 @@ import type { MyNote } from '../../../../api/notes/notes';
 import { noteWhen } from '../../../../utils/myNotes';
 
 import { NOTE_MAX_LENGTH } from '../notesRules';
+import { t } from '../../../../i18n/t.ts';
 
 interface NoteRowProps {
   note: MyNote;
@@ -65,7 +66,7 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
   const togglePin = () => {
     setError(null);
     onSetPinned(note, !note.pinned).catch((caught: unknown) =>
-      setError(caught instanceof Error ? caught.message : 'Couldn’t update the note.')
+      setError(caught instanceof Error ? caught.message : t('Couldn’t update the note.'))
     );
   };
 
@@ -86,7 +87,7 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
       await onEdit(note.id, text);
       setIsEditing(false);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Couldn’t save the note.');
+      setError(caught instanceof Error ? caught.message : t('Couldn’t save the note.'));
     } finally {
       setIsSaving(false);
     }
@@ -113,8 +114,8 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
         type="button"
         onClick={togglePin}
         aria-pressed={note.pinned}
-        aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
-        title={note.pinned ? 'Unpin' : 'Pin to top'}
+        aria-label={note.pinned ? t('Unpin note') : t('Pin note')}
+        title={note.pinned ? t('Unpin') : t('Pin to top')}
         className={`
           mt-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg
           transition-colors hover:bg-surface-hover
@@ -129,9 +130,10 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
         {isEditing ? (
           <div className="flex flex-col gap-2">
             <label htmlFor={fieldId} className="sr-only">
-              Edit note
+              {t('Edit note')}
             </label>
             <textarea
+              dir="auto"
               id={fieldId}
               autoFocus
               rows={2}
@@ -148,7 +150,7 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
               "
             />
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex-1 text-xs text-ink-muted">Enter to save · Esc to cancel</span>
+              <span className="flex-1 text-xs text-ink-muted">{t('Enter to save · Esc to cancel')}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -157,7 +159,7 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
                 }}
                 className="h-9 cursor-pointer rounded-[10px] border border-border bg-surface px-3 text-[13px] font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
@@ -165,14 +167,17 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
                 disabled={!draft.trim() || isSaving}
                 className="h-9 cursor-pointer rounded-[10px] bg-primary-solid px-3.5 text-[13px] font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                {isSaving ? 'Saving…' : 'Save'}
+                {isSaving ? t('Saving…') : t('Save')}
               </button>
             </div>
           </div>
         ) : (
           <>
             {/* pre-line keeps the line breaks the teacher typed. */}
-            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-ink">
+            <p
+              dir="auto"
+              className="whitespace-pre-line break-words text-sm leading-relaxed text-ink"
+            >
               {highlight(note.text, query)}
             </p>
             <time dateTime={note.createdAt} className="mt-0.5 block text-xs text-ink-muted">
@@ -190,22 +195,22 @@ function NoteRow({ note, query, onSetPinned, onEdit, onDelete }: NoteRowProps) {
 
       {!isEditing && (
         <OptionsMenu
-          label="Note options"
+          label={t('Note options')}
           trigger={<MoreHorizontalIcon className="h-[18px] w-[18px]" />}
           buttonClassName="h-8 w-8 justify-center rounded-lg text-ink-muted hover:bg-surface-hover hover:text-ink"
           items={[
             {
-              label: note.pinned ? 'Unpin' : 'Pin to top',
+              label: note.pinned ? t('Unpin') : t('Pin to top'),
               icon: <PinIcon filled={!note.pinned} className="h-4 w-4 text-ink-secondary" />,
               onSelect: togglePin,
             },
             {
-              label: 'Edit',
+              label: t('Edit'),
               icon: <PencilIcon className="h-4 w-4 text-ink-secondary" />,
               onSelect: startEditing,
             },
             {
-              label: 'Delete',
+              label: t('Delete'),
               icon: <TrashIcon className="h-4 w-4" />,
               tone: 'danger',
               onSelect: () => onDelete(note),

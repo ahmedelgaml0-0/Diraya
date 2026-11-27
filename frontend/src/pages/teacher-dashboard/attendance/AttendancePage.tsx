@@ -15,8 +15,10 @@ import DiscardChangesDialog from './components/DiscardChangesDialog';
 import SheetControls from './components/SheetControls';
 import SheetFooter from './components/SheetFooter';
 import StudentMarkRow from './components/StudentMarkRow';
+import { t } from '../../../i18n/t';
+import { dateFormat } from '../../../i18n/format';
 
-const timeFormat = new Intl.DateTimeFormat('en-GB', {
+const timeFormat = dateFormat({
   hour: 'numeric',
   minute: '2-digit',
   timeZone: 'Africa/Cairo',
@@ -98,7 +100,7 @@ function AttendancePage() {
     return (
       <PageFrame>
         <SectionError
-          title="We couldn’t open attendance"
+          title={t('We couldn’t open attendance')}
           error={options.state.error}
           onRetry={options.reload}
         />
@@ -110,16 +112,19 @@ function AttendancePage() {
     return (
       <PageFrame>
         <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
-          <h2 className="text-lg font-bold text-ink">No classes to take attendance for yet</h2>
+          <h2 className="text-lg font-bold text-ink">
+            {t('No classes to take attendance for yet')}
+          </h2>
           <p className="max-w-sm text-sm text-ink-secondary">
-            Add a grade and its students first. Each grade starts with a group, ready for
-            attendance.
+            {t(
+              'Add a grade and its students first. Each grade starts with a group, ready for attendance.'
+            )}
           </p>
           <Link
             to="/teacher/students"
             className="mt-3 flex h-11 items-center rounded-[10px] bg-primary-solid px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Go to Students
+            {t('Go to Students')}
           </Link>
         </section>
       </PageFrame>
@@ -130,9 +135,9 @@ function AttendancePage() {
     return (
       <PageFrame>
         <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
-          <h2 className="text-lg font-bold text-ink">This group doesn’t exist any more</h2>
+          <h2 className="text-lg font-bold text-ink">{t('This group doesn’t exist any more')}</h2>
           <p className="max-w-sm text-sm text-ink-secondary">
-            It may have been deleted, or the link is old. Pick a class to continue.
+            {t('It may have been deleted, or the link is old. Pick a class to continue.')}
           </p>
           {/* No groupId: the server picks the default group again. */}
           <Link
@@ -140,7 +145,7 @@ function AttendancePage() {
             replace
             className="mt-3 flex h-11 items-center rounded-[10px] border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Open attendance
+            {t('Open attendance')}
           </Link>
         </section>
       </PageFrame>
@@ -151,7 +156,7 @@ function AttendancePage() {
     return (
       <PageFrame>
         <SectionError
-          title="We couldn’t load this sheet"
+          title={t('We couldn’t load this sheet')}
           error={sheet.state.error}
           onRetry={sheet.reload}
         />
@@ -177,7 +182,7 @@ function AttendancePage() {
   return (
     <PageFrame>
       <section
-        aria-label="Which class"
+        aria-label={t('Which class')}
         className="rounded-2xl border border-border bg-surface p-4 sm:p-5"
       >
         <SheetControls
@@ -202,7 +207,7 @@ function AttendancePage() {
             </h2>
             <p className="text-[13px] text-ink-secondary">
               {formatIsoDay(date)}
-              {isPastDay && ' · a past day'}
+              {isPastDay && ` · ${t('a past day')}`}
             </p>
           </div>
 
@@ -210,12 +215,12 @@ function AttendancePage() {
             {/* Whether this class is already recorded, and when. */}
             {session ? (
               <span className="rounded-full bg-success-tint px-3 py-1 text-xs font-bold text-success">
-                Saved {timeFormat.format(new Date(session.createdAt))}
-                {session.editedAt && ' · edited later'}
+                {t('Saved {time}', { time: timeFormat.format(new Date(session.createdAt)) })}
+                {session.editedAt && ` · ${t('edited later')}`}
               </span>
             ) : (
               <span className="rounded-full bg-warning-tint px-3 py-1 text-xs font-bold text-warning">
-                Not taken yet
+                {t('Not taken yet')}
               </span>
             )}
 
@@ -226,7 +231,7 @@ function AttendancePage() {
                 disabled={sheet.isSaving}
                 className="h-9 rounded-[10px] px-3 text-[13px] font-semibold text-primary hover:bg-primary-tint disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                Mark all present
+                {t('Mark all present')}
               </button>
             )}
           </div>
@@ -234,19 +239,21 @@ function AttendancePage() {
 
         {sheet.students.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-            <h3 className="text-base font-bold text-ink">No students in {group.name}</h3>
+            <h3 className="text-base font-bold text-ink">
+              {t('No students in {group}', { group: group.name })}
+            </h3>
             <p className="max-w-sm text-sm text-ink-secondary">
-              Add students to this group first, or pick another group above.
+              {t('Add students to this group first, or pick another group above.')}
             </p>
             <Link
               to={`/teacher/students/grades/${grade.id}?group=${group.id}`}
               className="mt-2 text-sm font-semibold text-primary hover:underline"
             >
-              Open {grade.name}
+              {t('Open {grade}', { grade: grade.name })}
             </Link>
           </div>
         ) : (
-          <ul aria-label="Students">
+          <ul aria-label={t('Students')}>
             {sheet.students.map((student) => {
               const mark = sheet.marks[student.id];
               if (!mark) return null;
@@ -306,8 +313,8 @@ function PageFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Take attendance"
-        description="Everyone starts as present. Tap the few who aren’t, then save."
+        title={t('Take attendance')}
+        description={t('Everyone starts as present. Tap the few who aren’t, then save.')}
       />
       {children}
     </div>
@@ -325,7 +332,7 @@ function SheetSkeleton() {
       role="status"
       className="flex animate-pulse flex-col gap-5"
     >
-      <span className="sr-only">Loading attendance</span>
+      <span className="sr-only">{t('Loading attendance')}</span>
       <div className="h-[92px] rounded-2xl border border-border bg-surface" />
       <div className="h-[420px] rounded-2xl border border-border bg-surface" />
     </div>

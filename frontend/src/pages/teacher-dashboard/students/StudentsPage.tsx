@@ -6,12 +6,13 @@ import SectionError from '../../../components/SectionError';
 import PageHeader from '../../../components/PageHeader';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
 import { useGrades } from '../../../hooks/students/useGrades';
-import { pluralize } from '../../../utils/formatSession';
 
 import GradeCard from './components/GradeCard';
 import GradeFormDialog from './components/GradeFormDialog';
 import DeleteGradeDialog from './components/DeleteGradeDialog';
 import GradesEmptyState from './components/GradesEmptyState';
+import { t } from '../../../i18n/t';
+import { plural } from '../../../i18n/plurals';
 
 // Which dialog is open, and for which grade. One value instead of three
 // booleans, so two dialogs can never be open at the same time.
@@ -43,7 +44,7 @@ function GradesSkeleton() {
       role="status"
       className="grid animate-pulse gap-4 sm:grid-cols-2 xl:grid-cols-3"
     >
-      <span className="sr-only">Loading grades</span>
+      <span className="sr-only">{t('Loading grades')}</span>
       {[0, 1, 2].map((key) => (
         <div
           key={key}
@@ -54,7 +55,7 @@ function GradesSkeleton() {
   );
 }
 
-// The page the "Students" sidebar link opens: the teacher's grades.
+// The page the t('Students') sidebar link opens: the teacher's grades.
 // Opening a grade (its groups and student table) is the next page to build.
 function StudentsPage() {
   const { grades, status, loadError, reload, addGrade, editGrade, removeGrade } = useGrades();
@@ -68,11 +69,11 @@ function StudentsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Students"
+        title={t('Students')}
         description={
-          'Your students, organised by grade' +
+          t('Your students, organised by grade') +
           (hasGrades
-            ? ` · ${pluralize(grades.length, 'grade')}, ${pluralize(studentTotal, 'student')}`
+            ? ` · ${plural(grades.length, 'grade')}${t(', ')}${plural(studentTotal, 'student')}`
             : '')
         }
         // Hidden in the empty state, which has its own button: one primary
@@ -85,7 +86,7 @@ function StudentsPage() {
               className={primaryButtonClasses}
             >
               <PlusIcon className="h-[18px] w-[18px]" />
-              Add grade
+              {t('Add grade')}
             </button>
           )
         }
@@ -95,7 +96,7 @@ function StudentsPage() {
 
       {status === 'error' && (
         <SectionError
-          title="We couldn’t load your grades"
+          title={t('We couldn’t load your grades')}
           error={loadError}
           onRetry={reload}
         />
@@ -107,7 +108,7 @@ function StudentsPage() {
 
       {hasGrades && (
         <section
-          aria-label="Grades"
+          aria-label={t('Grades')}
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
           {grades.map((grade) => (

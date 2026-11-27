@@ -1,6 +1,7 @@
 import type { AttendanceStatus } from '../../../../api/students/profile';
 import { formErrorClasses, primaryButtonClasses } from '../../../../components/formStyles';
 import { ATTENDANCE_STATUS } from '../../../../utils/attendanceStatus';
+import { t } from '../../../../i18n/t';
 
 interface SheetFooterProps {
   counts: Record<AttendanceStatus, number>;
@@ -30,7 +31,7 @@ function SheetFooter({
   onSave,
 }: SheetFooterProps) {
   const summary = ORDER.filter((status) => counts[status] > 0 || status === 'present')
-    .map((status) => `${counts[status]} ${ATTENDANCE_STATUS[status].label.toLowerCase()}`)
+    .map((status) => `${counts[status]} ${t(ATTENDANCE_STATUS[status].label)}`)
     .join(' · ');
 
   return (
@@ -51,8 +52,8 @@ function SheetFooter({
           className="text-sm font-semibold tabular-nums text-ink-secondary"
         >
           {summary}
-          {isSaved && !isDirty && <span className="font-medium text-success"> · Saved</span>}
-          {isDirty && <span className="font-medium text-warning"> · Unsaved changes</span>}
+          {isSaved && !isDirty && <span className="font-medium text-success"> · {t('Saved')}</span>}
+          {isDirty && <span className="font-medium text-warning"> · {t('Unsaved changes')}</span>}
         </p>
 
         <button
@@ -62,7 +63,7 @@ function SheetFooter({
           aria-busy={isSaving}
           className={`${primaryButtonClasses} min-w-[140px] flex-1 sm:flex-none`}
         >
-          {isSaving ? 'Saving…' : isSaved ? 'Save changes' : 'Save attendance'}
+          {isSaving ? t('Saving…') : isSaved ? t('Save changes') : t('Save attendance')}
         </button>
       </div>
     </div>

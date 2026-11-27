@@ -8,6 +8,7 @@ import type { HomeSummaryState } from '../../../../hooks/home/useHomeSummary';
 import { formatTime } from '../../../../utils/formatSchedule';
 
 import { attendanceLink, todayProgress } from '../todayClasses';
+import { t } from '../../../../i18n/t';
 
 interface TodayScheduleCardProps {
   state: HomeSummaryState;
@@ -25,7 +26,7 @@ const buttonBase = `
 function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
   if (state.status === 'loading') {
     return (
-      <Card title="Today's schedule">
+      <Card title={t("Today's schedule")}>
         <ul aria-hidden="true" className="divide-y divide-border">
           {[0, 1].map((row) => (
             <li key={row} className="flex items-center gap-4 px-5 py-4">
@@ -34,22 +35,22 @@ function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
             </li>
           ))}
         </ul>
-        <p className="sr-only">Loading today’s classes…</p>
+        <p className="sr-only">{t('Loading today’s classes…')}</p>
       </Card>
     );
   }
 
   if (state.status === 'error') {
     return (
-      <Card title="Today's schedule">
+      <Card title={t("Today's schedule")}>
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-5 py-5">
-          <p className="text-sm text-ink-secondary">We couldn’t load today’s classes.</p>
+          <p className="text-sm text-ink-secondary">{t('We couldn’t load today’s classes.')}</p>
           <button
             type="button"
             onClick={onRetry}
             className={`${buttonBase} cursor-pointer border border-border bg-surface text-ink hover:bg-surface-hover`}
           >
-            Try again
+            {t('Try again')}
           </button>
         </div>
       </Card>
@@ -61,11 +62,11 @@ function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
 
   if (total === 0) {
     return (
-      <Card title="Today's schedule">
+      <Card title={t("Today's schedule")}>
         <EmptyState
           icon={<CalendarIcon className="h-6 w-6" />}
-          title="No classes today"
-          description="Classes from your groups’ timetables appear here on the day they run."
+          title={t('No classes today')}
+          description={t('Classes from your groups’ timetables appear here on the day they run.')}
         />
       </Card>
     );
@@ -73,10 +74,10 @@ function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
 
   return (
     <Card
-      title="Today's schedule"
+      title={t("Today's schedule")}
       action={
         <span className="text-[13px] font-medium text-ink-muted">
-          {taken} of {total} taken
+          {t('{taken} of {total} taken', { taken, total })}
         </span>
       }
     >
@@ -99,7 +100,7 @@ function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
                   <span className="truncate text-sm font-semibold text-ink">{item.groupName}</span>
                   {isNext && (
                     <span className="shrink-0 rounded-full bg-primary-solid px-2 py-0.5 text-[11px] font-bold text-white">
-                      Next
+                      {t('Next')}
                     </span>
                   )}
                 </span>
@@ -113,7 +114,7 @@ function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
                   className={`${buttonBase} basis-full bg-success-tint text-success hover:opacity-90 sm:basis-auto`}
                 >
                   <CheckCircleIcon className="h-4 w-4" />
-                  Taken
+                  {t('Taken')}
                 </Link>
               ) : (
                 <Link
@@ -125,7 +126,7 @@ function TodayScheduleCard({ state, onRetry }: TodayScheduleCardProps) {
                       : 'border border-border bg-surface text-ink hover:bg-surface-hover'
                   }`}
                 >
-                  Take attendance
+                  {t('Take attendance')}
                 </Link>
               )}
             </li>

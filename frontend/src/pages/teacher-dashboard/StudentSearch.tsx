@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { StudentSearchResult } from '../../api/students/students';
 import SearchIcon from '../../components/icons/SearchIcon';
 import { MIN_SEARCH_LENGTH, useStudentSearch } from '../../hooks/students/useStudentSearch';
+import { t } from '../../i18n/t';
 
 interface StudentSearchProps {
   // Classes for the outer wrapper (width, visibility per screen size).
@@ -114,8 +115,8 @@ function StudentSearch({ className = '', autoFocus = false, onSelect }: StudentS
           onBlur={() => setIsFocused(false)}
           onKeyDown={handleKeyDown}
           autoFocus={autoFocus}
-          placeholder="Search students"
-          aria-label="Search all students"
+          placeholder={t('Search students')}
+          aria-label={t('Search all students')}
           aria-describedby={`${listId}-hint`}
           aria-autocomplete="list"
           aria-expanded={isOpen}
@@ -137,7 +138,7 @@ function StudentSearch({ className = '', autoFocus = false, onSelect }: StudentS
           // blur would close the list before the click lands.
           onMouseDown={(event) => event.preventDefault()}
           className="
-            absolute right-0 top-[52px] z-30
+            absolute end-0 top-[52px] z-30
             w-[min(360px,calc(100vw-2rem))]
             rounded-xl border border-border bg-surface p-1.5
             shadow-xl shadow-ink/10
@@ -147,8 +148,8 @@ function StudentSearch({ className = '', autoFocus = false, onSelect }: StudentS
             aria-live="polite"
             className="px-2.5 pb-1.5 pt-2 text-xs font-semibold text-ink-muted"
           >
-            {status === 'loading' && !hasResults && 'Searching…'}
-            {status === 'error' && 'Search isn’t available right now. Please try again.'}
+            {status === 'loading' && !hasResults && t('Searching…')}
+            {status === 'error' && t('Search isn’t available right now. Please try again.')}
             {status === 'ready' && !hasResults && `No students match “${searchedQuery}”`}
             {hasResults &&
               status !== 'error' &&
@@ -158,7 +159,7 @@ function StudentSearch({ className = '', autoFocus = false, onSelect }: StudentS
           <ul
             id={listId}
             role="listbox"
-            aria-label="Matching students"
+            aria-label={t('Matching students')}
             className={status === 'loading' ? 'opacity-60' : undefined}
           >
             {results.map((student, index) => {
@@ -207,7 +208,7 @@ function StudentSearch({ className = '', autoFocus = false, onSelect }: StudentS
 
           {hasResults && (
             <p className="mt-1 hidden border-t border-border px-2.5 pb-1 pt-2 text-xs text-ink-muted md:block">
-              Use ↑ ↓ to move, Enter to open
+              {t('Use ↑ ↓ to move, Enter to open')}
             </p>
           )}
         </div>
@@ -218,7 +219,7 @@ function StudentSearch({ className = '', autoFocus = false, onSelect }: StudentS
         id={`${listId}-hint`}
         className="sr-only"
       >
-        Type at least {MIN_SEARCH_LENGTH} letters to search.
+        {t('Type at least {count} letters to search.', { count: MIN_SEARCH_LENGTH })}
       </span>
     </div>
   );

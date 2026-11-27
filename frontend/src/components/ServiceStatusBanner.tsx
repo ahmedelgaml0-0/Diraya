@@ -2,6 +2,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useRetry } from '../hooks/useRetry';
 
 import AlertTriangleIcon from './icons/AlertTriangleIcon';
+import { t } from '../i18n/t';
 
 type ServiceStatusBannerProps = {
   // Asks the server again. Resolves to true when it answered.
@@ -20,8 +21,8 @@ function ServiceStatusBanner({ onRetry }: ServiceStatusBannerProps) {
   const { isRetrying, retry } = useRetry(onRetry);
 
   const message = isOnline
-    ? 'Diraya isn’t responding right now, so signing in may not work yet.'
-    : 'You’re offline. Signing in will work once you’re back online.';
+    ? t('Diraya isn’t responding right now, so signing in may not work yet.')
+    : t('You’re offline. Signing in will work once you’re back online.');
 
   return (
     <div
@@ -51,7 +52,7 @@ function ServiceStatusBanner({ onRetry }: ServiceStatusBannerProps) {
           disabled:cursor-wait disabled:opacity-70
         "
       >
-        {isRetrying ? 'Trying…' : 'Retry'}
+        {isRetrying ? t('Trying…') : t('Retry')}
       </button>
     </div>
   );

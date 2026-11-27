@@ -3,6 +3,7 @@ import { useId, useState, type Ref } from 'react';
 import EyeIcon from '../../../../components/icons/EyeIcon';
 import EyeOffIcon from '../../../../components/icons/EyeOffIcon';
 import { inputClasses } from '../../../../components/formStyles';
+import { t } from '../../../../i18n/t.ts';
 
 interface PasswordFieldProps {
   label: string;
@@ -55,7 +56,7 @@ function PasswordField({
           spellCheck={false}
           aria-invalid={Boolean(error)}
           aria-describedby={message ? `${id}-message` : undefined}
-          className={`${inputClasses(Boolean(error))} pr-12`}
+          className={`${inputClasses(Boolean(error))} pe-12`}
         />
 
         {/* The label stays the same; aria-pressed says whether it's on. */}
@@ -63,10 +64,10 @@ function PasswordField({
           type="button"
           onClick={() => setIsVisible((visible) => !visible)}
           disabled={disabled}
-          aria-label={`Show ${label.toLowerCase()}`}
+          aria-label={t('Show {field}', { field: label.toLowerCase() })}
           aria-pressed={isVisible}
           className="
-            absolute right-0.5 top-1/2 -translate-y-1/2
+            absolute end-0.5 top-1/2 -translate-y-1/2
             flex h-11 w-11 items-center justify-center
             rounded-[9px] text-ink-muted
             cursor-pointer

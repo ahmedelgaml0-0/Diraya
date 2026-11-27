@@ -5,6 +5,8 @@
 // give a quick message before the request is sent. Change both together, or
 // the form will accept values the server then rejects.
 
+import { t } from '../i18n/t.ts';
+
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const NAME_LENGTH = { min: 2, max: 100 } as const;
@@ -15,33 +17,33 @@ export const PASSWORD_LENGTH = { min: 8, max: 128 } as const;
 export function emailError(email: string): string | undefined {
   const trimmed = email.trim();
 
-  if (!trimmed) return 'Email is required';
-  if (!EMAIL_PATTERN.test(trimmed)) return 'Enter a valid email';
+  if (!trimmed) return t('Email is required');
+  if (!EMAIL_PATTERN.test(trimmed)) return t('Enter a valid email');
   return undefined;
 }
 
 export function fullNameError(fullName: string): string | undefined {
   const trimmed = fullName.trim();
 
-  if (!trimmed) return 'Full name is required';
+  if (!trimmed) return t('Full name is required');
   if (trimmed.length < NAME_LENGTH.min) {
-    return `Full name must be at least ${NAME_LENGTH.min} characters`;
+    return t('Full name must be at least {min} characters', { min: NAME_LENGTH.min });
   }
   if (trimmed.length > NAME_LENGTH.max) {
-    return `Full name must be ${NAME_LENGTH.max} characters or fewer`;
+    return t('Full name must be {max} characters or fewer', { max: NAME_LENGTH.max });
   }
-  if (/\p{N}/u.test(trimmed)) return 'Full name cannot contain numbers';
+  if (/\p{N}/u.test(trimmed)) return t('Full name cannot contain numbers');
   return undefined;
 }
 
 // For a password being chosen (sign-up, reset). Signing in only needs one.
 export function newPasswordError(password: string): string | undefined {
-  if (!password) return 'Password is required';
+  if (!password) return t('Password is required');
   if (password.length < PASSWORD_LENGTH.min) {
-    return `Password must be at least ${PASSWORD_LENGTH.min} characters`;
+    return t('Password must be at least {min} characters', { min: PASSWORD_LENGTH.min });
   }
   if (password.length > PASSWORD_LENGTH.max) {
-    return `Password must be ${PASSWORD_LENGTH.max} characters or fewer`;
+    return t('Password must be {max} characters or fewer', { max: PASSWORD_LENGTH.max });
   }
   return undefined;
 }

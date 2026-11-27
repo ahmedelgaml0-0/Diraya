@@ -10,6 +10,7 @@ import { hashPassword, verifyPassword } from './password';
 import { AuthErrors } from './auth.errors';
 import { startTeacherSession } from './session/auth.session.service';
 import { getGoogleProfileFromCode } from './google/auth.google';
+import type { EmailLocale } from '../../utils/emailLocale';
 import { sendVerificationEmail } from './email-verification/auth.emailVerification.service';
 
 export async function loginTeacher(email: string, password: string, rememberMe = false) {
@@ -48,11 +49,14 @@ export async function loginTeacher(email: string, password: string, rememberMe =
 // Password sign-up. It creates the account but does NOT sign the teacher in:
 // they first have to click the link we email them, which proves the address
 // is theirs. Signing in happens in verifyEmail (auth.emailVerification.service).
-export async function signUpTeacher(credentials: {
-  email: string;
-  password: string;
-  fullName: string;
-}) {
+export async function signUpTeacher(
+  credentials: {
+    email: string;
+    password: string;
+    fullName: string;
+  },
+  locale: EmailLocale = 'en'
+) {
   const passwordHash = await hashPassword(credentials.password);
 
   const teacher = await createUnverifiedTeacher({
@@ -66,7 +70,7 @@ export async function signUpTeacher(credentials: {
     throw AuthErrors.emailTaken();
   }
 
-  await sendVerificationEmail(teacher);
+  await sendVerificationEmail(teacher, locale);
 
   return { email: teacher.email as string };
 }

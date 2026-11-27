@@ -8,6 +8,8 @@ import { formErrorClasses, primaryButtonClasses } from '../../../../components/f
 import SectionCard from '../../students/profile/components/SectionCard';
 
 import PasswordField from './PasswordField';
+import { t } from '../../../../i18n/t.ts';
+import { plural } from '../../../../i18n/plurals.ts';
 
 interface PasswordCardProps {
   account: Account;
@@ -27,22 +29,24 @@ const EMPTY: Fields = { current: '', next: '', confirm: '' };
 function validate({ current, next, confirm }: Fields): FieldErrors {
   const errors: FieldErrors = {};
 
-  if (!current) errors.current = 'Enter your current password.';
+  if (!current) errors.current = t('Enter your current password.');
 
   if (!next) {
-    errors.next = 'Enter a new password.';
+    errors.next = t('Enter a new password.');
   } else if (next.length < PASSWORD_MIN_LENGTH) {
-    errors.next = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+    errors.next = t('Use at least {length}.', { length: plural(PASSWORD_MIN_LENGTH, 'character') });
   } else if (next.length > PASSWORD_MAX_LENGTH) {
-    errors.next = `Keep it under ${PASSWORD_MAX_LENGTH} characters.`;
+    errors.next = t('Keep it under {length}.', {
+      length: plural(PASSWORD_MAX_LENGTH, 'character'),
+    });
   } else if (next === current) {
-    errors.next = 'Choose a password different from your current one.';
+    errors.next = t('Choose a password different from your current one.');
   }
 
   if (!confirm) {
-    errors.confirm = 'Enter the new password again.';
+    errors.confirm = t('Enter the new password again.');
   } else if (next && confirm !== next) {
-    errors.confirm = 'The passwords don’t match.';
+    errors.confirm = t('The passwords don’t match.');
   }
 
   return errors;
@@ -52,11 +56,13 @@ function validate({ current, next, confirm }: Fields): FieldErrors {
 function PasswordCard({ account, onChangePassword }: PasswordCardProps) {
   if (account.isDemo) {
     return (
-      <SectionCard title="Password">
+      <SectionCard title={t('Password')}>
         <Notice
           tone="warning"
-          title="Demo accounts don’t have a password"
-          text="This account and everything in it are deleted when you sign out, or after 24 hours."
+          title={t('Demo accounts don’t have a password')}
+          text={t(
+            'This account and everything in it are deleted when you sign out, or after 24 hours.'
+          )}
           icon={<InfoIcon className="h-5 w-5" />}
         />
       </SectionCard>
@@ -65,11 +71,11 @@ function PasswordCard({ account, onChangePassword }: PasswordCardProps) {
 
   if (!account.hasPassword) {
     return (
-      <SectionCard title="Password">
+      <SectionCard title={t('Password')}>
         <Notice
           tone="neutral"
-          title="You sign in with Google"
-          text="Your account has no password, so there’s nothing to change here."
+          title={t('You sign in with Google')}
+          text={t('Your account has no password, so there’s nothing to change here.')}
           icon={
             <img
               src="/google-logo.png"
@@ -85,7 +91,7 @@ function PasswordCard({ account, onChangePassword }: PasswordCardProps) {
   }
 
   return (
-    <SectionCard title="Password">
+    <SectionCard title={t('Password')}>
       <PasswordForm
         email={account.email}
         onChangePassword={onChangePassword}
@@ -151,11 +157,11 @@ function PasswordForm({
       console.error(error);
 
       if (error instanceof ApiError && error.code === 'INVALID_CURRENT_PASSWORD') {
-        setFieldErrors({ current: 'That’s not your current password.' });
+        setFieldErrors({ current: t('That’s not your current password.') });
         focusAfterSave.current = currentRef.current;
       } else {
         setFormError(
-          error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+          error instanceof Error ? error.message : t('Something went wrong. Please try again.')
         );
       }
     } finally {
@@ -192,7 +198,7 @@ function PasswordForm({
 
       <div className="flex max-w-[420px] flex-col gap-5">
         <PasswordField
-          label="Current password"
+          label={t('Current password')}
           value={fields.current}
           onChange={update('current')}
           autoComplete="current-password"
@@ -201,17 +207,17 @@ function PasswordForm({
           inputRef={currentRef}
         />
         <PasswordField
-          label="New password"
+          label={t('New password')}
           value={fields.next}
           onChange={update('next')}
           autoComplete="new-password"
           error={fieldErrors.next}
-          hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+          hint={t('At least {length}.', { length: plural(PASSWORD_MIN_LENGTH, 'character') })}
           disabled={isSaving}
           inputRef={nextRef}
         />
         <PasswordField
-          label="Confirm new password"
+          label={t('Confirm new password')}
           value={fields.confirm}
           onChange={update('confirm')}
           autoComplete="new-password"
@@ -232,7 +238,7 @@ function PasswordForm({
         {succeeded && (
           <>
             <CheckCircleIcon className="h-[18px] w-[18px] shrink-0" />
-            Password updated. You’ve been signed out on your other devices.
+            {t('Password updated. You’ve been signed out on your other devices.')}
           </>
         )}
       </p>
@@ -241,7 +247,7 @@ function PasswordForm({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <p className="flex flex-1 items-center gap-2.5 rounded-[10px] bg-primary-tint px-4 py-3 text-sm text-ink">
           <InfoIcon className="h-[18px] w-[18px] shrink-0 text-primary" />
-          Changing it signs you out on every other device.
+          {t('Changing it signs you out on every other device.')}
         </p>
 
         <button
@@ -250,7 +256,7 @@ function PasswordForm({
           aria-busy={isSaving}
           className={`${primaryButtonClasses} w-full shrink-0 sm:w-auto`}
         >
-          {isSaving ? 'Updating…' : 'Update password'}
+          {isSaving ? t('Updating…') : t('Update password')}
         </button>
       </div>
     </form>

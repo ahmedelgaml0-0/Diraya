@@ -14,6 +14,7 @@ import {
   upcomingExams,
   whenLabel,
 } from '../../exams/examHelpers';
+import { t } from '../../../../i18n/t';
 
 // A side-column card: the next few, not the whole term.
 const SHOWN = 3;
@@ -28,7 +29,7 @@ interface UpcomingExamsCardProps {
 function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
   if (state.status === 'loading') {
     return (
-      <Card title="Upcoming exams">
+      <Card title={t('Upcoming exams')}>
         <ul aria-hidden="true" className="divide-y divide-border">
           {[0, 1].map((row) => (
             <li key={row} className="flex items-center gap-3 px-5 py-4">
@@ -37,16 +38,16 @@ function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
             </li>
           ))}
         </ul>
-        <p className="sr-only">Loading upcoming exams…</p>
+        <p className="sr-only">{t('Loading upcoming exams…')}</p>
       </Card>
     );
   }
 
   if (state.status === 'error') {
     return (
-      <Card title="Upcoming exams">
+      <Card title={t('Upcoming exams')}>
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-5 py-5">
-          <p className="text-sm text-ink-secondary">We couldn’t load your exams.</p>
+          <p className="text-sm text-ink-secondary">{t('We couldn’t load your exams.')}</p>
           <button
             type="button"
             onClick={onRetry}
@@ -56,7 +57,7 @@ function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
               focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
             "
           >
-            Try again
+            {t('Try again')}
           </button>
         </div>
       </Card>
@@ -67,13 +68,13 @@ function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
 
   if (upcoming.length === 0) {
     return (
-      <Card title="Upcoming exams">
+      <Card title={t('Upcoming exams')}>
         <EmptyState
           icon={<ExamsIcon className="h-6 w-6" />}
-          title="No exams scheduled"
-          description="Add a quiz or exam and it will appear here."
+          title={t('No exams scheduled')}
+          description={t('Add a quiz or exam and it will appear here.')}
           // ?new=1 opens the Add exam dialog straight away.
-          action={{ label: 'Add exam', to: '/teacher/exams?new=1' }}
+          action={{ label: t('Add exam'), to: '/teacher/exams?new=1' }}
         />
       </Card>
     );
@@ -83,7 +84,7 @@ function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
 
   return (
     <Card
-      title="Upcoming exams"
+      title={t('Upcoming exams')}
       action={
         <Link
           to="/teacher/exams"
@@ -92,7 +93,7 @@ function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
           "
         >
-          {hidden > 0 ? `View all (${upcoming.length})` : 'View all'}
+          {hidden > 0 ? `View all (${upcoming.length})` : t('View all')}
         </Link>
       }
     >
@@ -122,7 +123,7 @@ function UpcomingExamsCard({ state, today, onRetry }: UpcomingExamsCardProps) {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm font-semibold text-ink">{exam.title}</span>
                   <span className="truncate text-[13px] text-ink-secondary">
-                    {exam.grade.name} · {KIND_LABEL[exam.kind]}
+                    {exam.grade.name} · {t(KIND_LABEL[exam.kind])}
                   </span>
                 </span>
 

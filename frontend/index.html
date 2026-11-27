@@ -54,6 +54,20 @@
       property="og:description"
       content="Students, groups, attendance, exams, marks and payments in one place. Try the demo, no sign-up needed."
     />
+    <!-- Sets the language and direction before the first paint, so an Arabic page
+         never flashes left-to-right. Keep in sync with src/i18n/locale.ts. -->
+    <script>
+      (function () {
+        var locale = 'en';
+        try {
+          var stored = localStorage.getItem('diraya-locale');
+          if (stored === 'en' || stored === 'ar') locale = stored;
+          else if ((navigator.language || '').toLowerCase().indexOf('ar') === 0) locale = 'ar';
+        } catch (error) {}
+        document.documentElement.lang = locale;
+        document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+      })();
+    </script>
     <!-- Sets the theme before the first paint, so dark mode never flashes white.
          Keep the key and default in sync with src/utils/theme.ts. -->
     <script>

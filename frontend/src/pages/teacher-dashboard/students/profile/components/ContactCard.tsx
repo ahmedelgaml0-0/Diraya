@@ -23,13 +23,13 @@ function ContactCard({ label, phone, whoLabel }: ContactCardProps) {
   const hasPhone = phone.length > 0;
 
   return (
-    <div className="flex min-w-0 flex-[1_1_280px] items-center gap-3 rounded-xl bg-page py-2.5 pl-4 pr-3">
+    <div className="flex min-w-0 flex-[1_1_280px] items-center gap-3 rounded-xl bg-page py-2.5 ps-4 pe-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
           {label}
         </span>
         <span className="truncate text-[15px] font-semibold tabular-nums text-ink">
-          {hasPhone ? formatPhone(phone) : '—'}
+          {hasPhone ? <span dir="ltr">{formatPhone(phone)}</span> : '—'}
         </span>
       </div>
 

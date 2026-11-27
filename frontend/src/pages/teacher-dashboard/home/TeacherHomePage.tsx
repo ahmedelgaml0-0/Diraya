@@ -2,7 +2,6 @@ import { useHomeSummary, type HomeSummaryState } from '../../../hooks/home/useHo
 import { useExams } from '../../../hooks/exams/useExams';
 import { usePaymentsOverview } from '../../../hooks/payments/usePayments';
 import { formatTime } from '../../../utils/formatSchedule';
-import { pluralize } from '../../../utils/formatSession';
 import { todayInCairo } from '../../../utils/cairoDate';
 import { examPath, examsMissingMarks, papersToMark } from '../exams/examHelpers';
 import { currentMonth, earlierOwedLink, formatMoney } from '../payment/paymentsHelpers';
@@ -20,24 +19,27 @@ import UpcomingExamsCard from './components/UpcomingExamsCard';
 import NotesCard from './components/NotesCard';
 import RecentActivityCard from './components/RecentActivityCard';
 import { attendanceLink, todayProgress } from './todayClasses';
+import { t } from '../../../i18n/t';
+import { formatNumber } from '../../../i18n/format';
+import { plural } from '../../../i18n/plurals';
 
-const formatCount = (value: number) => value.toLocaleString('en-GB');
+const formatCount = (value: number) => formatNumber(value);
 
 // The Students tile's number and the line under it.
 function studentsTile(state: HomeSummaryState): { value: string; hint: string } {
-  if (state.status === 'loading') return { value: '–', hint: 'Loading…' };
-  if (state.status === 'error') return { value: '–', hint: 'Couldn’t load right now' };
+  if (state.status === 'loading') return { value: '–', hint: t('Loading…') };
+  if (state.status === 'error') return { value: '–', hint: t('Couldn’t load right now') };
 
   const { total, joinedThisMonth } = state.summary.students;
 
-  if (total === 0) return { value: '0', hint: 'Add your first student' };
+  if (total === 0) return { value: '0', hint: t('Add your first student') };
 
   return {
     value: formatCount(total),
     hint:
       joinedThisMonth > 0
-        ? `+${formatCount(joinedThisMonth)} joined this month`
-        : 'No new students this month',
+        ? t('+{count} joined this month', { count: formatCount(joinedThisMonth) })
+        : t('No new students this month'),
   };
 }
 
@@ -46,18 +48,18 @@ function studentsTile(state: HomeSummaryState): { value: string; hint: string } 
 function attendanceTile(state: HomeSummaryState): { value: string; hint: string; to: string } {
   const fallback = '/teacher/attendance';
 
-  if (state.status === 'loading') return { value: '–', hint: 'Loading…', to: fallback };
-  if (state.status === 'error') return { value: '–', hint: 'Couldn’t load right now', to: fallback };
+  if (state.status === 'loading') return { value: '–', hint: t('Loading…'), to: fallback };
+  if (state.status === 'error') return { value: '–', hint: t('Couldn’t load right now'), to: fallback };
 
   const { date, classes } = state.summary.classesToday;
   const { total, taken, next } = todayProgress(classes);
 
-  if (total === 0) return { value: '0', hint: 'No classes today', to: fallback };
-  if (!next) return { value: `${taken}/${total}`, hint: 'All taken ✓', to: fallback };
+  if (total === 0) return { value: '0', hint: t('No classes today'), to: fallback };
+  if (!next) return { value: `${taken}/${total}`, hint: t('All taken ✓'), to: fallback };
 
   return {
     value: `${taken}/${total}`,
-    hint: `Next: ${formatTime(next.startTime)} · ${next.groupName}`,
+    hint: t('Next: {time} · {group}', { time: formatTime(next.startTime), group: next.groupName }),
     to: attendanceLink(next.groupId, date),
   };
 }
@@ -71,13 +73,13 @@ function marksTile(state: ReturnType<typeof useExams>['state']): {
 } {
   const fallback = '/teacher/exams';
 
-  if (state.status === 'loading') return { value: '–', hint: 'Loading…', to: fallback };
-  if (state.status === 'error') return { value: '–', hint: 'Couldn’t load right now', to: fallback };
+  if (state.status === 'loading') return { value: '–', hint: t('Loading…'), to: fallback };
+  if (state.status === 'error') return { value: '–', hint: t('Couldn’t load right now'), to: fallback };
 
   const missing = examsMissingMarks(state.exams, todayInCairo());
   const [newest] = missing;
 
-  if (!newest) return { value: '0', hint: 'Nothing to mark', to: fallback };
+  if (!newest) return { value: '0', hint: t('Nothing to mark'), to: fallback };
 
   const value = formatCount(papersToMark(missing));
 
@@ -85,7 +87,11 @@ function marksTile(state: ReturnType<typeof useExams>['state']): {
     return { value, hint: `${newest.title} · ${newest.grade.name}`, to: examPath(newest.id) };
   }
 
-  return { value, hint: `${newest.title} + ${missing.length - 1} more`, to: fallback };
+  return {
+    value,
+    hint: t('{title} + {count} more', { title: newest.title, count: missing.length - 1 }),
+    to: fallback,
+  };
 }
 
 // The Payments overdue tile: money still owed from months BEFORE this one,
@@ -98,16 +104,16 @@ function overdueTile(state: ReturnType<typeof usePaymentsOverview>['state']): {
 } {
   const fallback = '/teacher/payments';
 
-  if (state.status === 'loading') return { value: '–', hint: 'Loading…', to: fallback };
-  if (state.status === 'error') return { value: '–', hint: 'Couldn’t load right now', to: fallback };
+  if (state.status === 'loading') return { value: '–', hint: t('Loading…'), to: fallback };
+  if (state.status === 'error') return { value: '–', hint: t('Couldn’t load right now'), to: fallback };
 
   const earlier = state.overview.earlierOwed;
 
-  if (!earlier) return { value: formatMoney(0), hint: 'No overdue payments', to: fallback };
+  if (!earlier) return { value: formatMoney(0), hint: t('No overdue payments'), to: fallback };
 
   return {
     value: formatMoney(earlier.amount),
-    hint: `${pluralize(earlier.students, 'student')} from earlier months`,
+    hint: t('{students} from earlier months', { students: plural(earlier.students, 'student') }),
     to: earlierOwedLink(earlier),
   };
 }
@@ -144,36 +150,36 @@ function TeacherHomePage() {
   return (
     <div className="flex flex-col gap-6">
       {/* The visible greeting lives in the navbar; this names the page for screen readers. */}
-      <h1 className="sr-only">Overview</h1>
+      <h1 className="sr-only">{t('Overview')}</h1>
 
       <section
-        aria-label="Summary"
+        aria-label={t('Summary')}
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <SummaryTile
           to="/teacher/students"
-          label="Students"
+          label={t('Students')}
           value={students.value}
           hint={students.hint}
           icon={<StudentsIcon className="h-[18px] w-[18px]" />}
         />
         <SummaryTile
           to={attendance.to}
-          label="Attendance today"
+          label={t('Attendance today')}
           value={attendance.value}
           hint={attendance.hint}
           icon={<CalendarIcon className="h-[18px] w-[18px]" />}
         />
         <SummaryTile
           to={marks.to}
-          label="Papers to mark"
+          label={t('Papers to mark')}
           value={marks.value}
           hint={marks.hint}
           icon={<ExamsIcon className="h-[18px] w-[18px]" />}
         />
         <SummaryTile
           to={overdue.to}
-          label="Payments overdue"
+          label={t('Payments overdue')}
           value={overdue.value}
           hint={overdue.hint}
           icon={<PaymentsIcon className="h-[18px] w-[18px]" />}

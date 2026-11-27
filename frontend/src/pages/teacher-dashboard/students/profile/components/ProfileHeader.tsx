@@ -7,13 +7,15 @@ import { getInitials } from '../../../../../utils/initials';
 import type { ProfileActions, StudentProfile } from '../profileTypes';
 
 import ContactCard from './ContactCard';
+import { t } from '../../../../../i18n/t';
+import { dateFormat } from '../../../../../i18n/format';
 
 interface ProfileHeaderProps {
   profile: StudentProfile;
   actions: ProfileActions;
 }
 
-const joinedFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+const joinedFormat = dateFormat({ month: 'long', year: 'numeric' });
 
 // Share icon (an arrow out of a tray). Inline until it's used in a second
 // place; then it moves to components/icons like the others.
@@ -79,7 +81,7 @@ function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
 
           {joinedAt && (
             <p className="text-[13px] text-ink-muted">
-              Joined {joinedFormat.format(new Date(joinedAt))}
+              {t('Joined {date}', { date: joinedFormat.format(new Date(joinedAt)) })}
             </p>
           )}
         </div>
@@ -92,8 +94,8 @@ function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
             className={`${secondaryButton} flex-auto whitespace-nowrap sm:flex-none`}
           >
             <ShareIcon className="h-[18px] w-[18px]" />
-            <span className="sm:hidden">Share</span>
-            <span className="hidden sm:inline">Share with parent</span>
+            <span className="sm:hidden">{t('Share')}</span>
+            <span className="hidden sm:inline">{t('Share with parent')}</span>
           </button>
 
           <button
@@ -102,7 +104,7 @@ function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
             className={`${secondaryButton} flex-auto whitespace-nowrap sm:flex-none`}
           >
             <PencilIcon className="h-[18px] w-[18px]" />
-            Edit
+            {t('Edit')}
           </button>
 
           <OptionsMenu
@@ -110,10 +112,10 @@ function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
             trigger={<MoreHorizontalIcon className="h-[18px] w-[18px]" />}
             buttonClassName="h-11 w-11 rounded-[10px] border border-border bg-surface text-ink-secondary hover:bg-surface-hover"
             items={[
-              { label: 'Download PDF report', onSelect: actions.downloadReport },
+              { label: t('Download PDF report'), onSelect: () => actions.downloadReport() },
               // The same Edit form: the group is one of its fields.
-              { label: 'Move to another group', onSelect: actions.editStudent },
-              { label: 'Delete student', tone: 'danger', onSelect: actions.deleteStudent },
+              { label: t('Move to another group'), onSelect: actions.editStudent },
+              { label: t('Delete student'), tone: 'danger', onSelect: actions.deleteStudent },
             ]}
           />
         </div>
@@ -121,13 +123,13 @@ function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
 
       <div className="flex flex-wrap gap-3 border-t border-border pt-4">
         <ContactCard
-          label="Parent’s mobile"
+          label={t('Parent’s mobile')}
           phone={parentPhone}
           whoLabel="parent"
         />
         {phone && (
           <ContactCard
-            label="Student’s mobile"
+            label={t('Student’s mobile')}
             phone={phone}
             whoLabel="student"
           />

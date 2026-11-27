@@ -1,10 +1,12 @@
 import type { User } from '../../../context/AuthContext';
 import useDemoLogin from '../../../hooks/auth/useDemoLogin.ts';
+import { t } from '../../../i18n/t';
+import { getLocale } from '../../../i18n/locale';
 
 interface SignInRightSectionProps {
   isOpen: boolean;
   onSignIn: () => void;
-  // For the small-screen "Try the demo" button.
+  // For the small-screen t('Try the demo') button.
   onAuthSuccess: (user: User) => void;
 }
 
@@ -29,11 +31,13 @@ const ctaBaseClasses = `
 `;
 
 const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSectionProps) => {
+  // The preview shows the app in the reader's language.
+  const previewSuffix = getLocale() === 'ar' ? '-ar' : '';
   const { tryDemo, isDemoLoading, demoError } = useDemoLogin(onAuthSuccess);
 
   return (
     <section
-      aria-label="Diraya features"
+      aria-label={t('Diraya features')}
       className={`
         relative
 
@@ -124,9 +128,9 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
       <div
         className="
           w-full
-          pl-1
+          ps-1
 
-          sm:pl-0
+          sm:ps-0
           sm:max-w-[600px]
 
           md:max-w-[700px]
@@ -134,7 +138,7 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
           lg:max-w-[620px]
 
           xl:max-w-[800px]
-          xl:ml-4
+          xl:ms-4
         "
       >
         <h2
@@ -151,9 +155,9 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
             xl:text-4xl
           "
         >
-          Run your private lessons,
+          {t('Run your private lessons,')}
           <br />
-          <span className="text-primary-hover">all in one place</span>
+          <span className="text-primary-hover">{t('all in one place')}</span>
         </h2>
 
         <p
@@ -176,11 +180,11 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
             xl:text-[17px]
           "
         >
-          Students, groups, attendance, exams and payments for private tutors,
+          {t('Students, groups, attendance, exams and payments for private tutors,')}
           <span className="hidden sm:inline">
             <br />
           </span>{' '}
-          with progress reports that parents get on WhatsApp.
+          {t('with progress reports that parents get on WhatsApp.')}
         </p>
 
         {/* Calls to action: small screens only, while the sign-in form is closed */}
@@ -210,7 +214,7 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
                 hover:bg-primary-hover
               `}
             >
-              Sign in
+              {t('Sign in')}
             </button>
 
             {/* "Create account" stays one tap away, inside the sign-in form. */}
@@ -229,7 +233,7 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
                 disabled:cursor-not-allowed disabled:opacity-60
               `}
             >
-              {isDemoLoading ? 'Loading demo…' : 'Try the demo'}
+              {isDemoLoading ? t('Loading demo…') : t('Try the demo')}
             </button>
           </div>
         )}
@@ -249,13 +253,13 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
       <div
         className="
           w-full
-          pl-1
+          ps-1
 
           mt-7
 
           overflow-visible
 
-          sm:pl-0
+          sm:ps-0
           sm:max-w-[600px]
           sm:mt-8
 
@@ -265,13 +269,13 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
           lg:flex
           lg:items-center
           lg:justify-center
-          lg:pl-0
+          lg:ps-0
           lg:max-w-none
           lg:mt-0
 
           xl:justify-start
           xl:mt-2
-          xl:ml-[1%]
+          xl:ms-[1%]
         "
       >
         {/* The real Overview page, framed as a browser window: the light one in
@@ -279,8 +283,10 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
             the space reserved while it loads. Below lg it's widened by the
             file's transparent shadow, so the frame lines up with the heading. */}
         <img
-          src="/signin-preview-light.webp"
-          alt="Diraya's Overview page: students, today's attendance, papers to mark, payments overdue and today's schedule"
+          src={`/signin-preview-light${previewSuffix}.webp`}
+          alt={t(
+            "Diraya's Overview page: students, today's attendance, papers to mark, payments overdue and today's schedule"
+          )}
           width={1718}
           height={1148}
           draggable={false}
@@ -292,10 +298,10 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
 
             w-[107%]
             max-w-none
-            -ml-[3.6%]
+            -ms-[3.6%]
 
             lg:w-full
-            lg:ml-0
+            lg:ms-0
             lg:max-w-[720px]
             xl:max-w-[860px]
 
@@ -304,8 +310,10 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
           "
         />
         <img
-          src="/signin-preview-dark.webp"
-          alt="Diraya's Overview page: students, today's attendance, papers to mark, payments overdue and today's schedule"
+          src={`/signin-preview-dark${previewSuffix}.webp`}
+          alt={t(
+            "Diraya's Overview page: students, today's attendance, papers to mark, payments overdue and today's schedule"
+          )}
           width={1720}
           height={1164}
           draggable={false}
@@ -318,10 +326,10 @@ const SignInRightSection = ({ isOpen, onSignIn, onAuthSuccess }: SignInRightSect
 
             w-[107%]
             max-w-none
-            -ml-[3.6%]
+            -ms-[3.6%]
 
             lg:w-full
-            lg:ml-0
+            lg:ms-0
             lg:max-w-[720px]
             xl:max-w-[860px]
 

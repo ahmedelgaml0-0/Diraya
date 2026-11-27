@@ -12,6 +12,7 @@ import TrashIcon from '../../../../components/icons/TrashIcon';
 import UserPlusIcon from '../../../../components/icons/UserPlusIcon';
 import { useActivity } from '../../../../hooks/activity/useActivity';
 import { describeActivity, timeAgo, type ActivityKind } from '../../../../utils/activity';
+import { t } from '../../../../i18n/t';
 
 // A side-column card: enough to see what happened lately.
 const SHOWN = 6;
@@ -39,7 +40,7 @@ function RecentActivityCard() {
   const { state, reload } = useActivity({ limit: SHOWN });
 
   return (
-    <Card title="Recent activity">
+    <Card title={t('Recent activity')}>
       {state.status === 'loading' ? (
         <ul
           aria-hidden="true"
@@ -60,20 +61,22 @@ function RecentActivityCard() {
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 px-5 py-5"
         >
-          <p className="text-sm text-ink-secondary">We couldn’t load your activity.</p>
+          <p className="text-sm text-ink-secondary">{t('We couldn’t load your activity.')}</p>
           <button
             type="button"
             onClick={reload}
             className="flex h-10 cursor-pointer items-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Try again
+            {t('Try again')}
           </button>
         </div>
       ) : state.activity.length === 0 ? (
         <EmptyState
           icon={<ActivityIcon className="h-6 w-6" />}
-          title="No activity yet"
-          description="Adding students, recording payments, taking attendance and entering marks will show up here."
+          title={t('No activity yet')}
+          description={t(
+            'Adding students, recording payments, taking attendance and entering marks will show up here.'
+          )}
         />
       ) : (
         <ul className="divide-y divide-border">

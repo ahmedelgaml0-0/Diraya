@@ -1,3 +1,6 @@
+import { dateFormat } from '../i18n/format.ts';
+import { t } from '../i18n/t.ts';
+
 // Turns the session times the server sends (ISO strings) into the short
 // labels shown on the grade cards, on Egypt's clock (not the device's):
 //
@@ -5,15 +8,15 @@
 //   tomorrow  -> "Tomorrow, 4:00 pm"
 //   otherwise -> "Thu 9 Oct, 6:00 pm"
 
-// Created once and reused: building an Intl formatter is the slow part.
-const timeFormat = new Intl.DateTimeFormat('en-GB', {
+// Built once per language and reused: making an Intl formatter is the slow part.
+const timeFormat = dateFormat({
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
   timeZone: 'Africa/Cairo',
 });
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', {
+const dayFormat = dateFormat({
   weekday: 'short',
   day: 'numeric',
   month: 'short',
@@ -51,9 +54,9 @@ export function getSessionLabel(isoDate: string, now: Date = new Date()): Sessio
 
   let day = dayFormat.format(date).replace(',', '');
 
-  if (isToday) day = 'Today';
-  else if (sessionDay === shiftDay(today, 1)) day = 'Tomorrow';
-  else if (sessionDay === shiftDay(today, -1)) day = 'Yesterday';
+  if (isToday) day = t('Today');
+  else if (sessionDay === shiftDay(today, 1)) day = t('Tomorrow');
+  else if (sessionDay === shiftDay(today, -1)) day = t('Yesterday');
 
   return { day, time: timeFormat.format(date), isToday };
 }

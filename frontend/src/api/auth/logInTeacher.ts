@@ -1,6 +1,7 @@
 import type { User } from '../../context/AuthContext';
 import { apiUrl } from '../apiClient';
 import { AuthError } from './authErrors';
+import { localeHeader, t, translateServerText } from '../../i18n/t';
 
 type LoginCredentials = {
   email: string;
@@ -21,6 +22,7 @@ export const logInTeacher = async (credentials: LoginCredentials): Promise<User>
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...localeHeader(),
       },
       credentials: 'include',
       body: JSON.stringify(credentials),
@@ -29,7 +31,7 @@ export const logInTeacher = async (credentials: LoginCredentials): Promise<User>
     // Offline or server down: fetch never returns a Response.
     throw new AuthError(
       'SERVER_ERROR',
-      "We can't reach the server right now. Check your connection and try again."
+      t("We can't reach the server right now. Check your connection and try again.")
     );
   }
 
@@ -39,7 +41,9 @@ export const logInTeacher = async (credentials: LoginCredentials): Promise<User>
   if (!res.ok) {
     throw new AuthError(
       data.code ?? 'SERVER_ERROR',
-      data.message ?? 'Something went wrong on our side.'
+      typeof data.message === 'string'
+        ? translateServerText(data.message)
+        : t('Something went wrong on our side.')
     );
   }
 

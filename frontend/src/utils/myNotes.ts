@@ -1,4 +1,6 @@
 import type { MyNote } from '../api/notes/notes';
+import { dateFormat } from '../i18n/format.ts';
+import { t, type MessageKey } from '../i18n/t.ts';
 
 // The My notes rules: order, search and date groups. Pure functions only
 // (no React), shared by useMyNotes, the notes page and the Home card.
@@ -44,7 +46,7 @@ export type NoteGroupKey = 'pinned' | 'today' | 'week' | 'earlier';
 
 export type NoteGroup = { key: NoteGroupKey; label: string; notes: MyNote[] };
 
-const LABELS: Record<NoteGroupKey, string> = {
+const LABELS: Record<NoteGroupKey, MessageKey> = {
   pinned: 'Pinned',
   today: 'Today',
   week: 'This week',
@@ -91,30 +93,30 @@ export function groupNotes(sorted: MyNote[], today: string): NoteGroup[] {
     else groups.set(key, [note]);
   }
 
-  return [...groups].map(([key, notes]) => ({ key, label: LABELS[key], notes }));
+  return [...groups].map(([key, notes]) => ({ key, label: t(LABELS[key]), notes }));
 }
 
 /* ---------------------------------- Dates --------------------------------- */
 
-const cairoTime = new Intl.DateTimeFormat('en-GB', {
+const cairoTime = dateFormat({
   timeZone: 'Africa/Cairo',
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
 });
-const cairoShortDay = new Intl.DateTimeFormat('en-GB', {
+const cairoShortDay = dateFormat({
   timeZone: 'Africa/Cairo',
   weekday: 'short',
   day: 'numeric',
   month: 'short',
 });
-const cairoFullDate = new Intl.DateTimeFormat('en-GB', {
+const cairoFullDate = dateFormat({
   timeZone: 'Africa/Cairo',
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 });
-const cairoDayMonth = new Intl.DateTimeFormat('en-GB', {
+const cairoDayMonth = dateFormat({
   timeZone: 'Africa/Cairo',
   day: 'numeric',
   month: 'short',
@@ -139,5 +141,5 @@ export function noteWhen(note: MyNote, now: Date = new Date()): string {
 
   if (note.updatedAt === note.createdAt) return when;
 
-  return `${when} · edited ${cairoDayMonth.format(new Date(note.updatedAt))}`;
+  return `${when} · ${t('edited {day}', { day: cairoDayMonth.format(new Date(note.updatedAt)) })}`;
 }

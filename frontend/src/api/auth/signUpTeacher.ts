@@ -1,5 +1,6 @@
 import { apiUrl } from '../apiClient';
 import { AuthError } from './authErrors';
+import { localeHeader, t } from '../../i18n/t';
 
 // What the server answers after creating the account. The teacher is NOT
 // signed in yet: they first confirm the email address we return here.
@@ -18,7 +19,7 @@ export const signUpTeacher = async (credentials: {
     res = await fetch(`${apiUrl}/auth/signup`, {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...localeHeader() },
       body: JSON.stringify(credentials),
     });
   } catch {
@@ -26,7 +27,7 @@ export const signUpTeacher = async (credentials: {
     // so this case never reaches the res.ok check below.
     throw new AuthError(
       'SERVER_ERROR',
-      "We can't reach the server right now. Check your connection and try again."
+      t("We can't reach the server right now. Check your connection and try again.")
     );
   }
 
@@ -39,25 +40,29 @@ export const signUpTeacher = async (credentials: {
   // Each kind of failure gets its own code and its own message, so the form
   // never blames "our side" for something the person can fix.
   if (res.status === 409) {
-    throw new AuthError('EMAIL_TAKEN', 'An account with this email already exists.');
+    throw new AuthError('EMAIL_TAKEN', t('An account with this email already exists.'));
   }
 
   if (res.status === 429) {
     throw new AuthError(
       'TOO_MANY_ATTEMPTS',
-      'Too many sign-up attempts. Please wait a while and try again.'
+      t('Too many sign-up attempts. Please wait a while and try again.')
     );
   }
 
   if (res.status === 400) {
     throw new AuthError(
       'INVALID_INPUT',
-      'Some of these details were not accepted. Check your name, email and password and try again.'
+      t(
+        'Some of these details were not accepted. Check your name, email and password and try again.'
+      )
     );
   }
 
   throw new AuthError(
     'SERVER_ERROR',
-    "Your account wasn't created because something went wrong on our side. Try again in a moment."
+    t(
+      "Your account wasn't created because something went wrong on our side. Try again in a moment."
+    )
   );
 };

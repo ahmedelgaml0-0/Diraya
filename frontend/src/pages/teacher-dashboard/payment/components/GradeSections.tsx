@@ -3,10 +3,12 @@ import {
   currentMonth,
   formatMoney,
   monthName,
+  shortMonthName,
   type IsoMonth,
   type MonthStatus,
 } from '../paymentsHelpers';
 import type { GradePayments, StudentMonth } from '../../../../api/payments/payments';
+import { t } from '../../../../i18n/t.ts';
 
 // The sections of one grade's payments page: the month's tiles, the
 // students × months grid (tablet and up), and the one-month list (phones).
@@ -15,21 +17,23 @@ import type { GradePayments, StudentMonth } from '../../../../api/payments/payme
 function cellText(info: StudentMonth): { top: string; bottom: string } {
   switch (info.status) {
     case 'paid':
-      return { top: '✓', bottom: info.month > currentMonth() ? 'paid ahead' : `${info.due}` };
+      return { top: '✓', bottom: info.month > currentMonth() ? t('paid ahead') : `${info.due}` };
     case 'partly':
-      return { top: `${info.paid}`, bottom: `of ${info.due}` };
+      return { top: `${info.paid}`, bottom: t('of {amount}', { amount: info.due }) };
     case 'unpaid':
-      return { top: '✗', bottom: `${info.due} due` };
+      return { top: '✗', bottom: t('{amount} due', { amount: info.due }) };
     case 'skipped':
-      return { top: 'Skipped', bottom: '' };
+      return { top: t('Skipped'), bottom: '' };
     case 'not-due':
-      return { top: '—', bottom: info.notDueReason === 'before-joining' ? 'not joined' : '' };
+      return { top: '—', bottom: info.notDueReason === 'before-joining' ? t('not joined') : '' };
   }
 }
 
 const cellLabel = (name: string, info: StudentMonth) =>
-  `${name}, ${monthName(info.month)}: ${STATUS_STYLE[info.status].label}` +
-  (info.status === 'partly' || info.status === 'unpaid' ? `, ${formatMoney(info.left)} left` : '');
+  `${name}, ${monthName(info.month)}: ${t(STATUS_STYLE[info.status].label)}` +
+  (info.status === 'partly' || info.status === 'unpaid'
+    ? `, ${t('{amount} left', { amount: formatMoney(info.left) })}`
+    : '');
 
 /* ---------------------------------- Tiles --------------------------------- */
 
@@ -47,28 +51,31 @@ export function GradeTiles({ data }: { data: GradePayments }) {
 
   return (
     <section
-      aria-label={`${monthName(data.month)} for this grade`}
+      aria-label={t('{month} for this grade', { month: monthName(data.month) })}
       className="grid gap-3 sm:grid-cols-3"
     >
       <div className={tile}>
-        <span className={label}>Collected in {monthName(data.month)}</span>
+        <span className={label}>{t('Collected in {month}', { month: monthName(data.month) })}</span>
         <span className={value}>{formatMoney(totals.collected)}</span>
         <span className="text-[13px] text-ink-secondary">
-          {percent}% of {formatMoney(totals.expected)}
+          {t('{percent}% of {amount}', { percent, amount: formatMoney(totals.expected) })}
         </span>
       </div>
       <div className={tile}>
-        <span className={label}>Still owed this month</span>
+        <span className={label}>{t('Still owed this month')}</span>
         <span className={value}>{formatMoney(totals.owed)}</span>
         <span className="text-[13px] text-ink-secondary">
-          {totals.unpaid} unpaid · {totals.partly} partly paid
+          {t('{unpaid} unpaid · {partly} partly paid', {
+            unpaid: totals.unpaid,
+            partly: totals.partly,
+          })}
         </span>
       </div>
       <div className={tile}>
-        <span className={label}>Owed from earlier months</span>
+        <span className={label}>{t('Owed from earlier months')}</span>
         <span className={value}>{formatMoney(owedBefore)}</span>
         <span className="text-[13px] text-ink-secondary">
-          {owedBefore === 0 ? 'Nothing from before' : 'From months before this one'}
+          {owedBefore === 0 ? t('Nothing from before') : t('From months before this one')}
         </span>
       </div>
     </section>
@@ -93,15 +100,15 @@ export function MonthGrid({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] border-collapse text-left">
-        <caption className="sr-only">Payments by student and month</caption>
+      <table className="w-full min-w-[760px] border-collapse text-start">
+        <caption className="sr-only">{t('Payments by student and month')}</caption>
         <thead>
           <tr className="border-b border-border-strong bg-page text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <th
               scope="col"
               className="px-5 py-2.5"
             >
-              Student
+              {t('Student')}
             </th>
             {data.months.map((month) => (
               <th
@@ -109,15 +116,15 @@ export function MonthGrid({
                 scope="col"
                 className={`px-1.5 py-2.5 text-center ${month === data.month ? 'text-primary' : ''}`}
               >
-                {monthName(month).slice(0, 3)}
-                {month === data.month && <span className="sr-only"> (selected)</span>}
+                {shortMonthName(month)}
+                {month === data.month && <span className="sr-only">{t(' (selected)')}</span>}
               </th>
             ))}
             <th
               scope="col"
-              className="px-5 py-2.5 text-right"
+              className="px-5 py-2.5 text-end"
             >
-              Owes
+              {t('Owes')}
             </th>
           </tr>
         </thead>
@@ -172,7 +179,7 @@ export function MonthGrid({
                 );
               })}
               <td
-                className={`px-5 py-2 text-right text-sm font-bold tabular-nums ${row.owes > 0 ? 'text-danger' : 'text-ink-muted'}`}
+                className={`px-5 py-2 text-end text-sm font-bold tabular-nums ${row.owes > 0 ? 'text-danger' : 'text-ink-muted'}`}
               >
                 {row.owes > 0 ? formatMoney(row.owes) : '—'}
               </td>
@@ -195,7 +202,7 @@ export function MonthList({
   onOpen: (studentId: string, month: IsoMonth) => void;
 }) {
   return (
-    <ul aria-label="Students this month">
+    <ul aria-label={t('Students this month')}>
       {rows.map((row) => {
         const info = row.selected;
         const style = STATUS_STYLE[info.status];
@@ -209,7 +216,7 @@ export function MonthList({
             <button
               type="button"
               onClick={() => onOpen(row.student.id, info.month)}
-              className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+              className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-[15px] font-semibold text-ink">
@@ -218,13 +225,15 @@ export function MonthList({
                 <span className="truncate text-xs text-ink-muted">
                   {row.groupName}
                   {row.student.discountPercent > 0 && ` · −${row.student.discountPercent}%`}
-                  {info.status === 'partly' && ` · paid ${info.paid} of ${info.due}`}
-                  {earlier > 0 && ` · also owes ${formatMoney(earlier)} from before`}
+                  {info.status === 'partly' &&
+                    ` · ${t('paid {paid} of {due}', { paid: info.paid, due: info.due })}`}
+                  {earlier > 0 &&
+                    ` · ${t('also owes {amount} from before', { amount: formatMoney(earlier) })}`}
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${style.pill}`}>
-                  {style.label}
+                  {t(style.label)}
                 </span>
                 {info.left > 0 && (
                   <span className="text-[13px] font-bold text-danger tabular-nums">
@@ -244,7 +253,7 @@ export function StatusLegend() {
   const items: MonthStatus[] = ['paid', 'partly', 'unpaid', 'skipped', 'not-due'];
   return (
     <ul
-      aria-label="What the colours mean"
+      aria-label={t('What the colours mean')}
       className="flex flex-wrap gap-x-4 gap-y-2 px-5 py-3.5 text-xs text-ink-secondary"
     >
       {items.map((status) => (
@@ -256,7 +265,9 @@ export function StatusLegend() {
             aria-hidden="true"
             className={`h-3.5 w-3.5 rounded ${STATUS_STYLE[status].cell}`}
           />
-          {status === 'not-due' ? 'Not due (not joined / future)' : STATUS_STYLE[status].label}
+          {status === 'not-due'
+            ? t('Not due (not joined / future)')
+            : t(STATUS_STYLE[status].label)}
         </li>
       ))}
     </ul>

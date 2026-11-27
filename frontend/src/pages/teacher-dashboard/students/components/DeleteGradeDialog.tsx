@@ -4,7 +4,8 @@ import { ApiError } from '../../../../api/apiClient';
 import type { GradeSummary } from '../../../../api/students/grades';
 import AlertTriangleIcon from '../../../../components/icons/AlertTriangleIcon';
 import useModalBehavior from '../../../../hooks/useModalBehavior';
-import { pluralize } from '../../../../utils/formatSession';
+import { t } from '../../../../i18n/t';
+import { plural } from '../../../../i18n/plurals';
 
 interface DeleteGradeDialogProps {
   grade: GradeSummary;
@@ -54,10 +55,10 @@ function DeleteGradeDialog({ grade, onConfirm, onClose }: DeleteGradeDialogProps
 
       setError(
         caught instanceof ApiError && caught.code === 'GRADE_HAS_STUDENTS'
-          ? 'This grade still has students. Move or remove them first, then delete the grade.'
+          ? t('This grade still has students. Move or remove them first, then delete the grade.')
           : caught instanceof Error
             ? caught.message
-            : 'Something went wrong. Please try again.'
+            : t('Something went wrong. Please try again.')
       );
       setIsDeleting(false);
     }
@@ -102,7 +103,7 @@ function DeleteGradeDialog({ grade, onConfirm, onClose }: DeleteGradeDialogProps
           id={titleId}
           className="mt-4 text-[19px] font-bold text-ink"
         >
-          Delete {grade.name}?
+          {t('Delete {name}?', { name: grade.name })}
         </h2>
 
         <p
@@ -110,8 +111,11 @@ function DeleteGradeDialog({ grade, onConfirm, onClose }: DeleteGradeDialogProps
           className="mt-2 text-sm leading-relaxed text-ink-secondary"
         >
           {hasStudents
-            ? `This grade still has ${pluralize(grade.studentCount, 'student')}. Move or remove them first, then you can delete the grade.`
-            : 'This removes the grade and its groups. It can’t be undone.'}
+            ? t(
+                'This grade still has {students}. Move or remove them first, then you can delete the grade.',
+                { students: plural(grade.studentCount, 'student') }
+              )
+            : t('This removes the grade and its groups. It can’t be undone.')}
         </p>
 
         {error && (
@@ -138,7 +142,7 @@ function DeleteGradeDialog({ grade, onConfirm, onClose }: DeleteGradeDialogProps
               disabled:cursor-not-allowed disabled:opacity-60
             "
           >
-            {hasStudents ? 'Close' : 'Cancel'}
+            {hasStudents ? t('Close') : t('Cancel')}
           </button>
 
           {!hasStudents && (
@@ -157,7 +161,7 @@ function DeleteGradeDialog({ grade, onConfirm, onClose }: DeleteGradeDialogProps
                 disabled:cursor-not-allowed disabled:opacity-70
               "
             >
-              {isDeleting ? 'Deleting…' : 'Delete grade'}
+              {isDeleting ? t('Deleting…') : t('Delete grade')}
             </button>
           )}
         </div>

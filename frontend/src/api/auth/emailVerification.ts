@@ -2,6 +2,7 @@
 
 import type { User } from '../../context/AuthContext';
 import { postJson } from './authRequest';
+import { t, translateServerText } from '../../i18n/t';
 
 // Thrown when the link is wrong, already used or expired.
 export class InvalidVerificationLinkError extends Error {}
@@ -16,7 +17,9 @@ export async function verifyEmail(token: string): Promise<User> {
   }
 
   throw new InvalidVerificationLinkError(
-    response.data?.message ?? 'This confirmation link is invalid or has expired.'
+    response.data?.message
+      ? translateServerText(response.data.message)
+      : t('This confirmation link is invalid or has expired.')
   );
 }
 
@@ -26,6 +29,6 @@ export async function resendVerificationEmail(email: string): Promise<void> {
   const response = await postJson('/auth/email/verification/resend', { email });
 
   if (!response.ok) {
-    throw new Error('Please enter a valid email address.');
+    throw new Error(t('Please enter a valid email address.'));
   }
 }

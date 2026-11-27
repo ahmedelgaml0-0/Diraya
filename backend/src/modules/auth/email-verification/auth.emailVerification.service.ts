@@ -1,5 +1,6 @@
 import { getFrontendOrigin } from '../../../config/frontendOrigin';
 import { sendEmail } from '../../../utils/email';
+import type { EmailLocale } from '../../../utils/emailLocale';
 
 import { AuthErrors } from '../auth.errors';
 import { findTeacherByEmail } from '../auth.repository';
@@ -31,7 +32,10 @@ type TeacherForEmail = {
 // Creates a fresh link for this teacher and emails it. Any older link stops
 // working. Called right after sign-up, and again when the teacher asks for
 // the email to be resent.
-export async function sendVerificationEmail(teacher: TeacherForEmail): Promise<void> {
+export async function sendVerificationEmail(
+  teacher: TeacherForEmail,
+  locale: EmailLocale = 'en'
+): Promise<void> {
   const { token, tokenHash } = createOneTimeToken();
 
   const expiresAt = new Date(
@@ -52,6 +56,7 @@ export async function sendVerificationEmail(teacher: TeacherForEmail): Promise<v
       fullName: teacher.full_name,
       verificationLink,
       expiresInHours: VERIFICATION_POLICY.tokenLifetimeHours,
+      locale,
     }),
   });
 }
@@ -60,7 +65,10 @@ export async function sendVerificationEmail(teacher: TeacherForEmail): Promise<v
 //
 // Like "forgot password", it returns nothing and never reports whether the
 // email belongs to an account.
-export async function resendVerificationEmail(email: string): Promise<void> {
+export async function resendVerificationEmail(
+  email: string,
+  locale: EmailLocale = 'en'
+): Promise<void> {
   const teacher = await findTeacherByEmail(email);
 
   // Nothing to do for unknown emails or accounts that are already verified.
@@ -73,7 +81,7 @@ export async function resendVerificationEmail(email: string): Promise<void> {
 
   if (tooSoon) return;
 
-  await sendVerificationEmail(teacher);
+  await sendVerificationEmail(teacher, locale);
 }
 
 // The teacher clicked the link in the email.

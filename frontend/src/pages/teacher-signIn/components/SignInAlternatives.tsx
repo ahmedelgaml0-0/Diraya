@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import GoogleSignInButton from './GoogleSignInButton.tsx';
+import { t } from '../../../i18n/t';
 
 interface SignInAlternativesProps {
   // True while a sign-in, sign-up, Google or demo request is running.
@@ -27,7 +28,7 @@ interface SignInAlternativesProps {
 // The pause before the switch, when delaySwitch is on.
 const SWITCH_DELAY_MS = 400;
 
-// Shared by the two text links at the bottom (the switch and "Try the demo").
+// Shared by the two text links at the bottom (the switch and t('Try the demo')).
 const textLinkClasses = `
   text-primary
   font-semibold
@@ -85,14 +86,14 @@ function ArrowIcon({ className = '' }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={`w-4 h-4 ${className}`}
+      className={`w-4 h-4 rtl:-scale-x-100 ${className}`}
     >
       <path d="M4 10h12M11 5l5 5-5 5" />
     </svg>
   );
 }
 
-// Everything under the sign-in and sign-up forms: the "or" divider, Google,
+// Everything under the sign-in and sign-up forms: the t('or') divider, Google,
 // the link to the other form and the demo link.
 function SignInAlternatives({
   disabled,
@@ -143,7 +144,7 @@ function SignInAlternatives({
       {/* Divider */}
       <div className="w-full flex items-center gap-3">
         <div className="h-px flex-1 bg-border-strong" />
-        <span className="text-sm text-ink-muted">or</span>
+        <span className="text-sm text-ink-muted">{t('or')}</span>
         <div className="h-px flex-1 bg-border-strong" />
       </div>
 
@@ -190,16 +191,16 @@ function SignInAlternatives({
         "
       >
         {isDemoLoading ? (
-          'Loading demo…'
+          t('Loading demo…')
         ) : (
           <>
-            Try the demo
-            <ArrowIcon className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            {t('Try the demo')}
+            <ArrowIcon className="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
           </>
         )}
       </button>
       <p className="mx-auto mt-2 text-xs text-ink-muted">
-        No sign-up. A real account with sample data, yours to edit for a day.
+        {t('No sign-up. A real account with sample data, yours to edit for a day.')}
       </p>
 
       {demoError && (
@@ -223,7 +224,7 @@ function SignInAlternatives({
         >
           {switchLabel}
           {/* Positioned outside the text flow so the centred line doesn't shift. */}
-          {isSwitching && <Spinner className="absolute left-full top-1/2 ml-1.5 -mt-[7px]" />}
+          {isSwitching && <Spinner className="absolute start-full top-1/2 ms-1.5 -mt-[7px]" />}
         </button>
       </p>
     </div>

@@ -12,6 +12,9 @@ import {
 import { getInitials } from '../../../../utils/initials';
 import { formatPhone, isValidEgyptMobile, normalizePhone } from '../../../../utils/phone';
 import SectionCard from '../../students/profile/components/SectionCard';
+import { toLatinDigits } from '../../../../i18n/format.ts';
+import { t } from '../../../../i18n/t.ts';
+import { plural } from '../../../../i18n/plurals.ts';
 
 interface ProfileCardProps {
   account: Account;
@@ -44,15 +47,19 @@ function validate(name: string, phone: string | null): FieldErrors {
   const errors: FieldErrors = {};
 
   if (!name) {
-    errors.name = 'Enter your name.';
+    errors.name = t('Enter your name.');
   } else if (name.length < NAME_MIN_LENGTH) {
-    errors.name = `Your name needs at least ${NAME_MIN_LENGTH} characters.`;
+    errors.name = t('Your name needs at least {length}.', {
+      length: plural(NAME_MIN_LENGTH, 'character'),
+    });
   } else if (name.length > NAME_MAX_LENGTH) {
-    errors.name = `Keep your name under ${NAME_MAX_LENGTH} characters.`;
+    errors.name = t('Keep your name under {length}.', {
+      length: plural(NAME_MAX_LENGTH, 'character'),
+    });
   }
 
   if (phone !== null && !isValidEgyptMobile(phone)) {
-    errors.phone = 'Enter an Egyptian mobile number, like 010 1234 5678.';
+    errors.phone = t('Enter an Egyptian mobile number, like 010 1234 5678.');
   }
 
   return errors;
@@ -127,7 +134,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
     } catch (error) {
       console.error(error);
       setFormError(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t('Something went wrong. Please try again.')
       );
     } finally {
       setIsSaving(false);
@@ -135,7 +142,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
   };
 
   return (
-    <SectionCard title="Profile">
+    <SectionCard title={t('Profile')}>
       <div className="flex items-center gap-4">
         <span
           aria-hidden="true"
@@ -149,11 +156,13 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
             <span className="truncate">{account.name}</span>
             {account.isDemo && (
               <span className="rounded-full bg-warning-tint px-2 py-0.5 text-xs font-semibold text-warning">
-                Demo
+                {t('Demo')}
               </span>
             )}
           </p>
-          <p className="truncate text-sm text-ink-muted">{account.email} · Teacher</p>
+          <p className="truncate text-sm text-ink-muted">
+            <span dir="ltr">{account.email}</span> · {t('Teacher')}
+          </p>
         </div>
       </div>
 
@@ -177,7 +186,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
               htmlFor={nameId}
               className="text-sm font-semibold text-ink"
             >
-              Full name
+              {t('Full name')}
             </label>
             <input
               ref={nameRef}
@@ -210,7 +219,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
               htmlFor={phoneId}
               className="text-sm font-semibold text-ink"
             >
-              Phone <span className="font-normal text-ink-muted">(optional)</span>
+              {t('Phone')} <span className="font-normal text-ink-muted">{t('(optional)')}</span>
             </label>
             <input
               ref={phoneRef}
@@ -219,7 +228,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
               inputMode="tel"
               value={phone}
               onChange={(event) => {
-                setPhone(event.target.value);
+                setPhone(toLatinDigits(event.target.value));
                 if (fieldErrors.phone) {
                   setFieldErrors((errors) => ({ ...errors, phone: undefined }));
                 }
@@ -248,7 +257,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
               htmlFor={emailId}
               className="text-sm font-semibold text-ink"
             >
-              Email
+              {t('Email')}
             </label>
             <div className="relative">
               <input
@@ -260,19 +269,19 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
                 className="
                   h-[46px] w-full
                   rounded-[10px] border border-border bg-surface-hover
-                  pl-3.5 pr-11
+                  ps-3.5 pe-11
                   text-sm text-ink-secondary
                   outline-none
                   focus:border-primary focus:ring-[3px] focus:ring-primary-tint
                 "
               />
-              <LockIcon className="pointer-events-none absolute right-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2" />
+              <LockIcon className="pointer-events-none absolute end-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2" />
             </div>
             <p
               id={`${emailId}-hint`}
               className="text-[13px] text-ink-secondary"
             >
-              The email you sign in with. It can’t be changed here.
+              {t('The email you sign in with. It can’t be changed here.')}
             </p>
           </div>
         </div>
@@ -283,14 +292,14 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
             role="status"
             className={
               justSaved && !isDirty
-                ? 'flex items-center justify-center gap-1.5 text-sm font-semibold text-success sm:mr-1'
+                ? 'flex items-center justify-center gap-1.5 text-sm font-semibold text-success sm:me-1'
                 : 'sr-only'
             }
           >
             {justSaved && !isDirty && (
               <>
                 <CheckCircleIcon className="h-[18px] w-[18px]" />
-                Saved
+                {t('Saved')}
               </>
             )}
           </p>
@@ -302,7 +311,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
               disabled={isSaving}
               className={`${secondaryButtonClasses} w-full sm:w-auto`}
             >
-              Discard
+              {t('Discard')}
             </button>
           )}
 
@@ -312,7 +321,7 @@ function ProfileCard({ account, onSave }: ProfileCardProps) {
             aria-busy={isSaving}
             className={`${primaryButtonClasses} w-full sm:w-auto`}
           >
-            {isSaving ? 'Saving…' : 'Save changes'}
+            {isSaving ? t('Saving…') : t('Save changes')}
           </button>
         </div>
       </form>

@@ -6,6 +6,7 @@ import TeacherNavbar from './TeacherNavbar';
 import PageLoader from '../../components/PageLoader';
 
 import { useAuth } from '../../context/AuthContext';
+import { t } from '../../i18n/t';
 
 function TeacherDashboardLayout() {
   const { user, logout } = useAuth();
@@ -36,7 +37,7 @@ function TeacherDashboardLayout() {
 
       // The session is still active, so say so instead of pretending.
       setLogoutError(
-        error instanceof Error ? error.message : 'Could not sign out. Please try again.'
+        error instanceof Error ? error.message : t('Could not sign out. Please try again.')
       );
     } finally {
       setIsLoggingOut(false);
@@ -64,7 +65,7 @@ function TeacherDashboardLayout() {
         isOpen={isSidebarOpen}
         onClose={closeSidebar}
         teacherName={teacherName}
-        teacherRole="Teacher"
+        teacherRole={t('Teacher')}
         onLogout={handleLogout}
       />
 
@@ -104,7 +105,7 @@ function TeacherDashboardLayout() {
               focus-visible:ring-danger
             "
           >
-            Dismiss
+            {t('Dismiss')}
           </button>
         </div>
       )}

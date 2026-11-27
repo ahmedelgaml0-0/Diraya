@@ -1,4 +1,5 @@
 import { sendEmail } from '../../utils/email';
+import type { EmailLocale } from '../../utils/emailLocale';
 import { hashPassword, verifyPassword } from '../auth/password';
 import { buildPasswordChangedEmail } from '../auth/password-reset/auth.passwordReset.emails';
 
@@ -36,7 +37,8 @@ export async function updateProfile(teacherId: string, input: ProfileInput) {
 export async function changePassword(
   teacherId: string,
   sessionId: string,
-  input: PasswordChangeInput
+  input: PasswordChangeInput,
+  locale: EmailLocale = 'en'
 ): Promise<void> {
   const teacher = await repository.findPasswordDetails(teacherId);
 
@@ -64,7 +66,7 @@ export async function changePassword(
   try {
     await sendEmail({
       to: teacher.email,
-      ...buildPasswordChangedEmail({ fullName: teacher.full_name }),
+      ...buildPasswordChangedEmail({ fullName: teacher.full_name, locale }),
     });
   } catch (error) {
     console.error('Could not send the password-changed email:', error);

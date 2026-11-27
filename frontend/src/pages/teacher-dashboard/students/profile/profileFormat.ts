@@ -2,23 +2,25 @@ import type { PaymentStatus } from '../../../../api/students/students';
 import { STATUS_STYLE } from '../../payment/paymentsHelpers';
 
 import type { AttendanceRecord } from './profileTypes';
+import { dateFormat, formatMoney as formatMoneyIn } from '../../../../i18n/format';
+import type { MessageKey } from '../../../../i18n/t';
 
 // Display rules shared by the profile's sections: how a date, a month, a
 // rate or a status looks. One place, so every section says it the same way.
 
-const shortDate = new Intl.DateTimeFormat('en-GB', {
+const shortDate = dateFormat({
   day: 'numeric',
   month: 'short',
   timeZone: 'Africa/Cairo',
 });
-const longDate = new Intl.DateTimeFormat('en-GB', {
+const longDate = dateFormat({
   weekday: 'short',
   day: 'numeric',
   month: 'short',
   timeZone: 'Africa/Cairo',
 });
-const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
-const monthOnly = new Intl.DateTimeFormat('en-GB', { month: 'long' });
+const monthYear = dateFormat({ month: 'long', year: 'numeric' });
+const monthOnly = dateFormat({ month: 'long' });
 
 // "2026-09-06T…" -> "6 Sep"
 export const formatShortDate = (iso: string) => shortDate.format(new Date(iso));
@@ -35,7 +37,7 @@ export function formatMonth(month: string, { withYear = true } = {}): string {
 }
 
 // 350 -> "350 EGP"
-export const formatMoney = (amount: number) => `${amount.toLocaleString('en-GB')} EGP`;
+export const formatMoney = (amount: number) => formatMoneyIn(amount, { unitFirst: false });
 
 /* -------------------------------- Rates ---------------------------------- */
 
@@ -70,7 +72,7 @@ export const PAYMENT_STATUS = Object.fromEntries(
     status,
     { label: style.label, classes: style.pill },
   ])
-) as Record<PaymentStatus, { label: string; classes: string }>;
+) as Record<PaymentStatus, { label: MessageKey; classes: string }>;
 
 /* ------------------------------- Grouping -------------------------------- */
 

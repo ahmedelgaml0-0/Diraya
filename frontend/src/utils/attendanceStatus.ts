@@ -1,4 +1,5 @@
 import type { AttendanceStatus } from '../api/students/profile';
+import type { MessageKey } from '../i18n/t.ts';
 
 // How each attendance status looks, everywhere it appears (the profile's
 // squares, the Take attendance sheet...). One place, so a status never means
@@ -8,7 +9,8 @@ import type { AttendanceStatus } from '../api/students/profile';
 // colour-blind teachers, so the symbol carries the meaning.
 export const ATTENDANCE_STATUS: Record<
   AttendanceStatus,
-  { label: string; symbol: string; classes: string }
+  // label and symbol are English text, shown through t().
+  { label: MessageKey; symbol: MessageKey; classes: string }
 > = {
   present: { label: 'Present', symbol: '✓', classes: 'bg-success text-surface' },
   late: { label: 'Late', symbol: 'L', classes: 'bg-warning-tint text-warning' },

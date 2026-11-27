@@ -8,6 +8,7 @@ import {
 } from './auth.service';
 
 import { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie } from './auth.cookie';
+import { emailLocaleFrom } from '../../utils/emailLocale';
 
 import { verifyAccessToken, isInvalidTokenError } from './session/auth.token';
 
@@ -55,11 +56,14 @@ export async function googleLogin(req: Request, res: Response, next: NextFunctio
 
 export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { email } = await signUpTeacher({
-      email: req.body.email,
-      password: req.body.password,
-      fullName: req.body.fullName,
-    });
+    const { email } = await signUpTeacher(
+      {
+        email: req.body.email,
+        password: req.body.password,
+        fullName: req.body.fullName,
+      },
+      emailLocaleFrom(req.get('accept-language'))
+    );
 
     // No cookie here on purpose. The teacher is signed in only after they
     // confirm their email (see auth.emailVerification.controller.ts).

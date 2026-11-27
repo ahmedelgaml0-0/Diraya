@@ -24,8 +24,9 @@ import { PAYMENT_STATUS } from '../../profile/profileFormat';
 import ChevronRightIcon from '../../../../../components/icons/ChevronRightIcon';
 import GripIcon from '../../../../../components/icons/GripIcon';
 import { getInitials } from '../../../../../utils/initials';
-import { pluralize } from '../../../../../utils/formatSession';
 import { clampToBlock, groupBlocks, moveId } from '../../../../../utils/studentOrder';
+import { t } from '../../../../../i18n/t';
+import { plural } from '../../../../../i18n/plurals';
 
 interface StudentsTableProps {
   students: GradeStudent[];
@@ -65,7 +66,7 @@ function NoData() {
   return (
     <span className="text-sm text-ink-muted">
       <span aria-hidden="true">—</span>
-      <span className="sr-only">no data yet</span>
+      <span className="sr-only">{t('no data yet')}</span>
     </span>
   );
 }
@@ -151,13 +152,13 @@ function StudentRowLink({ student, groupName }: { student: GradeStudent; groupNa
             <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 md:hidden">
               {student.attendanceRate !== null && (
                 <span className="flex items-center gap-1 text-xs text-ink-secondary">
-                  <span>Attendance</span>
+                  <span>{t('Attendance')}</span>
                   <AttendanceCell rate={student.attendanceRate} />
                 </span>
               )}
               {student.averageMark !== null && (
                 <span className="flex items-center gap-1 text-xs text-ink-secondary">
-                  <span>Marks</span>
+                  <span>{t('Marks')}</span>
                   <MarkCell mark={student.averageMark} />
                 </span>
               )}
@@ -169,22 +170,22 @@ function StudentRowLink({ student, groupName }: { student: GradeStudent; groupNa
 
       {/* Tablet and up: one column each. */}
       <span className="hidden truncate text-sm text-ink-secondary md:block">
-        <span className="sr-only">Group: </span>
+        <span className="sr-only">{t('Group:')} </span>
         {groupName}
       </span>
 
       <span className="hidden md:block">
-        <span className="sr-only">Attendance: </span>
+        <span className="sr-only">{t('Attendance:')} </span>
         <AttendanceCell rate={student.attendanceRate} />
       </span>
 
       <span className="hidden md:block">
-        <span className="sr-only">Marks: </span>
+        <span className="sr-only">{t('Marks:')} </span>
         <MarkCell mark={student.averageMark} />
       </span>
 
       <span className="hidden md:block">
-        <span className="sr-only">Payment: </span>
+        <span className="sr-only">{t('Payment:')} </span>
         <PaymentBadge status={student.paymentStatus} />
       </span>
 
@@ -225,7 +226,7 @@ function SortableRow({ student, groupName }: { student: GradeStudent; groupName:
         {...listeners}
         aria-label={`Move ${student.name}`}
         // touch-none: a finger on the handle drags instead of scrolling the page.
-        className="ml-1 flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing md:ml-2"
+        className="ms-1 flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing md:ms-2"
       >
         <GripIcon className="h-[18px] w-[18px]" />
       </button>
@@ -237,10 +238,12 @@ function SortableRow({ student, groupName }: { student: GradeStudent; groupName:
   );
 }
 
-const SCREEN_READER_INSTRUCTIONS = {
-  draggable:
-    'To move a student, press Space, use the up and down arrow keys, then press Space again to drop. Escape cancels.',
-};
+// A function, so it's read in the language picked at the time, not at load.
+const screenReaderInstructions = () => ({
+  draggable: t(
+    'To move a student, press Space, use the up and down arrow keys, then press Space again to drop. Escape cancels.'
+  ),
+});
 
 // One group's students, draggable among themselves. Each block has its own
 // drag area, and a dragged row is held inside the block: the order is saved
@@ -266,19 +269,23 @@ function SortableBlock({
   );
 
   const ids = students.map((student) => student.id);
-  const nameOf = (id: string | number) => students.find((s) => s.id === id)?.name ?? 'Student';
+  const nameOf = (id: string | number) => students.find((s) => s.id === id)?.name ?? t('Student');
   const placeOf = (id: string | number) =>
-    `position ${ids.indexOf(String(id)) + 1} of ${ids.length}`;
+    t('position {place} of {total}', { place: ids.indexOf(String(id)) + 1, total: ids.length });
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}, ${placeOf(active.id)}.`,
+    onDragStart: ({ active }) =>
+      t('Picked up {name}, {place}.', { name: nameOf(active.id), place: placeOf(active.id) }),
     onDragOver: ({ active, over }) =>
-      over ? `${nameOf(active.id)} is at ${placeOf(over.id)}.` : `${nameOf(active.id)} is here.`,
+      over
+        ? t('{name} is at {place}.', { name: nameOf(active.id), place: placeOf(over.id) })
+        : t('{name} is here.', { name: nameOf(active.id) }),
     onDragEnd: ({ active, over }) =>
       over
-        ? `${nameOf(active.id)} dropped at ${placeOf(over.id)}.`
-        : `${nameOf(active.id)} dropped. The order didn’t change.`,
-    onDragCancel: ({ active }) => `Cancelled. ${nameOf(active.id)} is back where it was.`,
+        ? t('{name} dropped at {place}.', { name: nameOf(active.id), place: placeOf(over.id) })
+        : t('{name} dropped. The order didn’t change.', { name: nameOf(active.id) }),
+    onDragCancel: ({ active }) =>
+      t('Cancelled. {name} is back where it was.', { name: nameOf(active.id) }),
   };
 
   const keepInBlock: Modifier = ({ transform, activeNodeRect }) => {
@@ -297,7 +304,7 @@ function SortableBlock({
       collisionDetection={closestCenter}
       modifiers={[keepInBlock]}
       onDragEnd={handleDragEnd}
-      accessibility={{ announcements, screenReaderInstructions: SCREEN_READER_INSTRUCTIONS }}
+      accessibility={{ announcements, screenReaderInstructions: screenReaderInstructions() }}
     >
       <SortableContext
         items={ids}
@@ -328,7 +335,7 @@ function SortableBlock({
 //
 // It's a list of links, not a <table>: each row is ONE thing to click, and a
 // table can't make a whole row a link without tricks. Hidden labels
-// ("Attendance", "Marks"...) make each link read in full for screen readers.
+// (t('Attendance'), t('Marks')...) make each link read in full for screen readers.
 //
 // One markup, two layouts: a grid row from tablet width (md:), a compact
 // card on phones, where the group moves under the name and only the
@@ -354,16 +361,16 @@ function StudentsTable({
       <div
         aria-hidden="true"
         className={`
-          hidden items-center gap-4 border-b border-border-strong bg-page py-2.5 pr-5
+          hidden items-center gap-4 border-b border-border-strong bg-page py-2.5 pe-5
           text-xs font-semibold uppercase tracking-wide text-ink-muted
-          md:grid ${COLUMNS} ${onReorder ? 'pl-[64px]' : 'pl-5'}
+          md:grid ${COLUMNS} ${onReorder ? 'ps-[64px]' : 'ps-5'}
         `}
       >
-        <span>Student</span>
-        <span>Group</span>
-        <span>Attendance</span>
-        <span>Marks</span>
-        <span>Payment</span>
+        <span>{t('Student')}</span>
+        <span>{t('Group')}</span>
+        <span>{t('Attendance')}</span>
+        <span>{t('Marks')}</span>
+        <span>{t('Payment')}</span>
         <span />
       </div>
 
@@ -380,7 +387,7 @@ function StudentsTable({
                 <h3 className="border-b border-border-strong bg-page/60 px-4 py-2 text-[13px] font-bold text-ink-secondary sm:px-5">
                   {groupName}{' '}
                   <span className="font-normal text-ink-muted">
-                    · {pluralize(block.students.length, 'student')}
+                    · {plural(block.students.length, 'student')}
                   </span>
                 </h3>
               )}
@@ -389,7 +396,7 @@ function StudentsTable({
                   groupId={block.groupId}
                   students={block.students}
                   groupNames={groupNames}
-                  label={showGroupHeadings ? `Students in ${groupName}` : 'Students'}
+                  label={showGroupHeadings ? `Students in ${groupName}` : t('Students')}
                   onReorder={onReorder}
                 />
               ) : (
@@ -411,7 +418,7 @@ function StudentsTable({
           );
         })
       ) : (
-        <ul aria-label="Students">
+        <ul aria-label={t('Students')}>
           {students.map((student) => (
             <li
               key={student.id}

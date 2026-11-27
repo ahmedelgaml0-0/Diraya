@@ -4,6 +4,9 @@ import { ApiError } from '../../../../api/apiClient';
 import type { GradeInput, GradeSummary } from '../../../../api/students/grades';
 import XIcon from '../../../../components/icons/XIcon';
 import useModalBehavior from '../../../../hooks/useModalBehavior';
+import { t } from '../../../../i18n/t';
+import { formatNumber, toLatinDigits } from '../../../../i18n/format';
+import { plural } from '../../../../i18n/plurals';
 
 interface GradeFormDialogProps {
   // Pass a grade to edit it; leave it out to create a new one.
@@ -28,27 +31,31 @@ function validate(name: string, fee: string): FieldErrors {
   const errors: FieldErrors = {};
 
   if (!name) {
-    errors.name = 'Enter a name for the grade.';
+    errors.name = t('Enter a name for the grade.');
   } else if (name.length > NAME_MAX_LENGTH) {
-    errors.name = `Keep the name under ${NAME_MAX_LENGTH} characters.`;
+    errors.name = t('Keep the name under {length}.', {
+      length: plural(NAME_MAX_LENGTH, 'character'),
+    });
   }
 
   if (fee === '') {
-    errors.monthlyFee = 'Enter the monthly fee. Use 0 for a free grade.';
+    errors.monthlyFee = t('Enter the monthly fee. Use 0 for a free grade.');
   } else {
     const value = Number(fee);
 
     if (!Number.isInteger(value) || value < 0) {
-      errors.monthlyFee = 'Enter a whole number of pounds.';
+      errors.monthlyFee = t('Enter a whole number of pounds.');
     } else if (value > FEE_MAX) {
-      errors.monthlyFee = `The fee can't be more than EGP ${FEE_MAX.toLocaleString('en-GB')}.`;
+      errors.monthlyFee = t("The fee can't be more than EGP {max}.", {
+        max: formatNumber(FEE_MAX),
+      });
     }
   }
 
   return errors;
 }
 
-// The "Add grade" dialog. With a `grade` it becomes the "Edit grade" dialog.
+// The t('Add grade') dialog. With a `grade` it becomes the t('Edit grade') dialog.
 //
 // The parent mounts it only while it is open, so every opening starts with
 // a fresh, empty form.
@@ -107,11 +114,11 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
 
       // Put the server's answer next to the field it is about.
       if (error instanceof ApiError && error.code === 'GRADE_NAME_TAKEN') {
-        setFieldErrors({ name: 'You already have a grade with this name.' });
+        setFieldErrors({ name: t('You already have a grade with this name.') });
         nameInputRef.current?.focus();
       } else {
         setFormError(
-          error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+          error instanceof Error ? error.message : t('Something went wrong. Please try again.')
         );
       }
 
@@ -169,11 +176,11 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
               id={titleId}
               className="text-[19px] font-bold text-ink"
             >
-              {isEditing ? 'Edit grade' : 'Add grade'}
+              {isEditing ? t('Edit grade') : t('Add grade')}
             </h2>
             {!isEditing && (
               <p className="mt-1 text-sm text-ink-secondary">
-                You can add groups and students once the grade exists.
+                {t('You can add groups and students once the grade exists.')}
               </p>
             )}
           </div>
@@ -182,9 +189,9 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
             type="button"
             onClick={requestClose}
             disabled={isSaving}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="
-              -mr-3 -mt-2
+              -me-3 -mt-2
               flex h-11 w-11 shrink-0 items-center justify-center
               rounded-[10px] text-ink-secondary
               cursor-pointer
@@ -216,7 +223,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
               htmlFor={nameId}
               className="text-sm font-semibold text-ink"
             >
-              Grade name
+              {t('Grade name')}
             </label>
             <input
               ref={nameInputRef}
@@ -228,7 +235,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
                 if (fieldErrors.name) setFieldErrors((errors) => ({ ...errors, name: undefined }));
               }}
               disabled={isSaving}
-              placeholder="e.g. Grade 3 Secondary"
+              placeholder={t('e.g. Grade 3 Secondary')}
               maxLength={NAME_MAX_LENGTH + 10}
               autoComplete="off"
               aria-invalid={Boolean(fieldErrors.name)}
@@ -250,15 +257,15 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
               htmlFor={feeId}
               className="text-sm font-semibold text-ink"
             >
-              Monthly fee
+              {t('Monthly fee')}
             </label>
 
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-secondary"
+                className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-secondary"
               >
-                EGP
+                {t('EGP')}
               </span>
               <input
                 id={feeId}
@@ -267,7 +274,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
                 value={fee}
                 onChange={(event) => {
                   // Digits only: no letters, signs or decimal points.
-                  setFee(event.target.value.replace(/\D/g, ''));
+                  setFee(toLatinDigits(event.target.value).replace(/\D/g, ''));
                   if (fieldErrors.monthlyFee) {
                     setFieldErrors((errors) => ({ ...errors, monthlyFee: undefined }));
                   }
@@ -277,7 +284,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
                 autoComplete="off"
                 aria-invalid={Boolean(fieldErrors.monthlyFee)}
                 aria-describedby={`${feeId}-hint`}
-                className={`${inputClasses(Boolean(fieldErrors.monthlyFee))} pl-14`}
+                className={`${inputClasses(Boolean(fieldErrors.monthlyFee))} ps-14`}
               />
             </div>
 
@@ -286,7 +293,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
               className={`text-[13px] ${fieldErrors.monthlyFee ? 'text-danger' : 'text-ink-secondary'}`}
             >
               {fieldErrors.monthlyFee ??
-                'What each student pays per month. Use 0 for a free grade.'}
+                t('What each student pays per month. Use 0 for a free grade.')}
             </p>
           </div>
 
@@ -304,7 +311,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
                 disabled:cursor-not-allowed disabled:opacity-60
               "
             >
-              Cancel
+              {t('Cancel')}
             </button>
 
             <button
@@ -321,7 +328,7 @@ function GradeFormDialog({ grade, onSubmit, onClose }: GradeFormDialogProps) {
                 disabled:cursor-not-allowed disabled:opacity-70
               "
             >
-              {isSaving ? 'Saving…' : isEditing ? 'Save' : 'Create grade'}
+              {isSaving ? t('Saving…') : isEditing ? t('Save') : t('Create grade')}
             </button>
           </div>
         </form>

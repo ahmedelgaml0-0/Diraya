@@ -6,6 +6,8 @@ import type {
   PaymentMethod,
   PaymentsOverview,
 } from '../../../api/payments/payments';
+import { dateFormat, formatMoney } from '../../../i18n/format';
+import type { MessageKey } from '../../../i18n/t';
 
 export type { IsoMonth, MonthStatus };
 
@@ -32,18 +34,22 @@ export function addMonths(month: IsoMonth, count: number): IsoMonth {
   return date.toISOString().slice(0, 7);
 }
 
-const monthFormat = new Intl.DateTimeFormat('en-GB', {
+const monthFormat = dateFormat({
   month: 'long',
   year: 'numeric',
   timeZone: 'UTC',
 });
-const monthNameFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' });
+const monthNameFormat = dateFormat({ month: 'long', timeZone: 'UTC' });
+// "Oct" for column heads. Arabic has no short month names, so it stays whole.
+const shortMonthFormat = dateFormat({ month: 'short', timeZone: 'UTC' });
 
 // "2026-10" -> "October 2026", or just "October".
 export const formatMonth = (month: IsoMonth) =>
   monthFormat.format(new Date(`${month}-01T12:00:00Z`));
 export const monthName = (month: IsoMonth) =>
   monthNameFormat.format(new Date(`${month}-01T12:00:00Z`));
+export const shortMonthName = (month: IsoMonth) =>
+  shortMonthFormat.format(new Date(`${month}-01T12:00:00Z`));
 
 /* ------------------------------ Earlier months ------------------------------ */
 
@@ -56,8 +62,7 @@ export const earlierOwedLink = (earlier: NonNullable<PaymentsOverview['earlierOw
 /* ---------------------------------- Money --------------------------------- */
 
 // Whole Egyptian pounds (the database stores integers, never floats).
-const moneyFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-export const formatMoney = (pounds: number) => `EGP ${moneyFormat.format(pounds)}`;
+export { formatMoney };
 
 // Collected as a whole percent of expected. Nothing expected counts as
 // fully collected (no one owes anything), not as 0%.
@@ -86,37 +91,39 @@ export const TONE_FILL: Record<Tone, string> = {
 
 // One look per status, used by the grid, the list and the dialog.
 // "Skipped" is grey on purpose: it's not a debt, so it must not look red.
-export const STATUS_STYLE: Record<MonthStatus, { label: string; cell: string; pill: string }> = {
-  paid: {
-    label: 'Paid',
-    cell: 'bg-success-tint text-success',
-    pill: 'bg-success-tint text-success',
-  },
-  partly: {
-    label: 'Partly paid',
-    cell: 'bg-warning-tint text-warning',
-    pill: 'bg-warning-tint text-warning',
-  },
-  unpaid: {
-    label: 'Unpaid',
-    cell: 'bg-danger-tint text-danger',
-    pill: 'bg-danger-tint text-danger',
-  },
-  skipped: {
-    label: 'Skipped',
-    cell: 'bg-page text-ink-secondary',
-    pill: 'bg-page text-ink-secondary',
-  },
-  'not-due': {
-    label: 'Not due',
-    cell: 'border border-dashed border-border-strong text-ink-muted',
-    pill: 'bg-page text-ink-muted',
-  },
-};
+// label: English text, shown through t().
+export const STATUS_STYLE: Record<MonthStatus, { label: MessageKey; cell: string; pill: string }> =
+  {
+    paid: {
+      label: 'Paid',
+      cell: 'bg-success-tint text-success',
+      pill: 'bg-success-tint text-success',
+    },
+    partly: {
+      label: 'Partly paid',
+      cell: 'bg-warning-tint text-warning',
+      pill: 'bg-warning-tint text-warning',
+    },
+    unpaid: {
+      label: 'Unpaid',
+      cell: 'bg-danger-tint text-danger',
+      pill: 'bg-danger-tint text-danger',
+    },
+    skipped: {
+      label: 'Skipped',
+      cell: 'bg-page text-ink-secondary',
+      pill: 'bg-page text-ink-secondary',
+    },
+    'not-due': {
+      label: 'Not due',
+      cell: 'border border-dashed border-border-strong text-ink-muted',
+      pill: 'bg-page text-ink-muted',
+    },
+  };
 
 /* --------------------------------- Methods -------------------------------- */
 
-export const METHODS: { value: PaymentMethod; label: string }[] = [
+export const METHODS: { value: PaymentMethod; label: MessageKey }[] = [
   { value: 'cash', label: 'Cash' },
   { value: 'instapay', label: 'InstaPay' },
   { value: 'vodafone-cash', label: 'Vodafone Cash' },

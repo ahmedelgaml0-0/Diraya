@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 
 import DirayaMark from './DirayaMark';
+import LanguageToggle from './LanguageToggle';
 import ThemeToggle from './ThemeToggle';
+import { t } from '../i18n/t';
 
 // The frame shared by the standalone auth pages: tinted background, the
 // Diraya logo, and a card. On phones the card fills the screen. Colours come
@@ -34,8 +36,9 @@ function AuthPageShell({ children }: { children: ReactNode }) {
       >
         <div className="flex items-center gap-3">
           <DirayaMark className="h-9 w-9 text-primary-solid dark:text-white" />
-          <span className="text-2xl font-bold leading-none">Diraya</span>
-          <ThemeToggle className="ml-auto" />
+          <span className="text-2xl font-bold leading-none">{t('Diraya')}</span>
+          <LanguageToggle className="ms-auto" />
+          <ThemeToggle />
         </div>
 
         <div className="mt-8">{children}</div>

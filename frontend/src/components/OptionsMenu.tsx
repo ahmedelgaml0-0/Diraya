@@ -115,7 +115,7 @@ function OptionsMenu({
             transition-[opacity,translate] duration-150
             starting:-translate-y-1 starting:opacity-0
             motion-reduce:transition-none
-            ${align === 'right' ? 'right-0' : 'left-0'}
+            ${align === 'right' ? 'end-0' : 'start-0'}
           `}
         >
           {items.map((item) => (
@@ -132,7 +132,7 @@ function OptionsMenu({
               className={`
                 flex w-full items-center gap-2.5
                 rounded-lg px-3 py-2.5
-                text-left text-sm font-medium
+                text-start text-sm font-medium
                 cursor-pointer
                 focus-visible:outline-none
                 ${

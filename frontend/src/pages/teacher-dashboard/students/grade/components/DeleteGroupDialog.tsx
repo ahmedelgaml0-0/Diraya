@@ -9,7 +9,8 @@ import {
   inputClasses,
   secondaryButtonClasses,
 } from '../../../../../components/formStyles';
-import { pluralize } from '../../../../../utils/formatSession';
+import { t } from '../../../../../i18n/t';
+import { plural } from '../../../../../i18n/plurals';
 
 interface DeleteGroupDialogProps {
   group: GroupSummary;
@@ -69,17 +70,22 @@ function DeleteGroupDialog({
       // The server's message is written for the teacher ("The group you
       // picked no longer exists."), so it's shown as is.
       setError(
-        caught instanceof Error ? caught.message : 'Something went wrong. Please try again.'
+        caught instanceof Error ? caught.message : t('Something went wrong. Please try again.')
       );
       setIsDeleting(false);
     }
   };
 
   const description = isLastGroup
-    ? `It’s the only group in this grade, and every grade needs at least one. Rename it instead if the name is wrong.`
+    ? t(
+        'It’s the only group in this grade, and every grade needs at least one. Rename it instead if the name is wrong.'
+      )
     : hasStudents
-      ? `Its ${pluralize(studentCount, 'student')} will move to the group you pick below. Their past attendance stays as it is.`
-      : 'This group has no students. Deleting it can’t be undone.';
+      ? t(
+          'Its {students} will move to the group you pick below. Their past attendance stays as it is.',
+          { students: plural(studentCount, 'student') }
+        )
+      : t('This group has no students. Deleting it can’t be undone.');
 
   return (
     <DialogShell
@@ -114,7 +120,7 @@ function DeleteGroupDialog({
             htmlFor={selectId}
             className="text-sm font-semibold text-ink"
           >
-            Move {studentCount === 1 ? 'the student' : 'the students'} to
+            {studentCount === 1 ? t('Move the student to') : t('Move the students to')}
           </label>
           <select
             id={selectId}
@@ -143,7 +149,7 @@ function DeleteGroupDialog({
           disabled={isDeleting}
           className={secondaryButtonClasses}
         >
-          {isLastGroup ? 'Close' : 'Cancel'}
+          {isLastGroup ? t('Close') : t('Cancel')}
         </button>
 
         {!isLastGroup && (
@@ -154,7 +160,7 @@ function DeleteGroupDialog({
             aria-busy={isDeleting}
             className={dangerButtonClasses}
           >
-            {isDeleting ? 'Deleting…' : hasStudents ? 'Move and delete' : 'Delete group'}
+            {isDeleting ? t('Deleting…') : hasStudents ? t('Move and delete') : t('Delete group')}
           </button>
         )}
       </div>

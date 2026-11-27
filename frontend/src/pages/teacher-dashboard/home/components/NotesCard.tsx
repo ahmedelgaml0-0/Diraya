@@ -9,6 +9,7 @@ import { noteWhen } from '../../../../utils/myNotes';
 
 import NoteComposer from '../../notes/components/NoteComposer';
 import { HOME_NOTES_SHOWN } from '../../notes/notesRules';
+import { t } from '../../../../i18n/t';
 
 const viewAllClasses = `
   rounded-md text-[13px] font-semibold text-primary hover:underline
@@ -25,10 +26,10 @@ function NotesCard() {
 
   return (
     <Card
-      title="My notes"
+      title={t('My notes')}
       action={
         <Link to="/teacher/notes" className={viewAllClasses}>
-          {state.status === 'ready' && state.total > 0 ? `View all (${state.total})` : 'View all'}
+          {state.status === 'ready' && state.total > 0 ? t('View all ({count})', { count: state.total }) : t('View all')}
         </Link>
       }
     >
@@ -46,20 +47,20 @@ function NotesCard() {
         </ul>
       ) : state.status === 'error' ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-5 py-5">
-          <p className="text-sm text-ink-secondary">We couldn’t load your notes.</p>
+          <p className="text-sm text-ink-secondary">{t('We couldn’t load your notes.')}</p>
           <button
             type="button"
             onClick={reload}
             className="flex h-10 cursor-pointer items-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Try again
+            {t('Try again')}
           </button>
         </div>
       ) : state.notes.length === 0 ? (
         <EmptyState
           icon={<NotesIcon className="h-6 w-6" />}
-          title="No notes yet"
-          description="Reminders for yourself, like things to print or people to call, will show here."
+          title={t('No notes yet')}
+          description={t('Reminders for yourself, like things to print or people to call, will show here.')}
         />
       ) : (
         <ul className="divide-y divide-border">
@@ -78,13 +79,16 @@ function NotesCard() {
                   {note.pinned && (
                     <>
                       <PinIcon filled className="h-4 w-4" />
-                      <span className="sr-only">Pinned: </span>
+                      <span className="sr-only">{t('Pinned:')} </span>
                     </>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   {/* Two lines at most here; the full note is on the page. */}
-                  <span className="line-clamp-2 whitespace-pre-line break-words text-sm text-ink">
+                  <span
+                    dir="auto"
+                    className="line-clamp-2 whitespace-pre-line break-words text-sm text-ink"
+                  >
                     {note.text}
                   </span>
                   <span className="mt-0.5 block text-xs text-ink-muted">{noteWhen(note)}</span>

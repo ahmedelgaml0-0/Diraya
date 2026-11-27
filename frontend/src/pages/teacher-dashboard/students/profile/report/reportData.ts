@@ -4,6 +4,7 @@ import type {
   PaymentMonth,
   StudentProfile,
 } from '../../../../../api/students/profile';
+import { getLocale, intlLocale, type Locale } from '../../../../../i18n/locale.ts';
 
 // What goes in a student's PDF report: the last three months, counted and
 // grouped, ready for the PDF to lay out.
@@ -34,6 +35,8 @@ export type AttendanceMonthRow = {
 };
 
 export type StudentReport = {
+  // The report's own language, picked when it's made (it goes to a parent).
+  locale: Locale;
   student: { name: string; code: string; gradeName: string; groupName: string };
   teacherName: string;
   preparedOn: string;
@@ -50,28 +53,30 @@ const cairoMonthOf = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
   month: '2-digit',
 });
-const cairoDay = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Africa/Cairo',
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-});
-const longDate = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Africa/Cairo',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-const monthLabel = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' });
-const monthYearLabel = new Intl.DateTimeFormat('en-GB', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+// What people read, in the report's language.
+function formatsFor(locale: Locale) {
+  const tag = intlLocale(locale);
+  const cairoDay = new Intl.DateTimeFormat(tag, {
+    timeZone: 'Africa/Cairo',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  return {
+    day: (iso: string) => cairoDay.format(new Date(iso)).replace(',', ''),
+    longDate: new Intl.DateTimeFormat(tag, {
+      timeZone: 'Africa/Cairo',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }),
+    month: new Intl.DateTimeFormat(tag, { month: 'long', timeZone: 'UTC' }),
+    monthYear: new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  };
+}
 
 // An exact moment -> its month in Egypt: 00:30 on 1 Sep in Cairo is September.
 const monthInCairo = (iso: string) => cairoMonthOf.format(new Date(iso)).slice(0, 7);
-const dayInCairo = (iso: string) => cairoDay.format(new Date(iso)).replace(',', '');
 const asDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
 
 export function addMonths(month: string, count: number): string {
@@ -84,12 +89,14 @@ export function addMonths(month: string, count: number): string {
 export const reportMonths = (currentMonth: string) =>
   Array.from({ length: REPORT_MONTHS }, (_, i) => addMonths(currentMonth, i - REPORT_MONTHS + 1));
 
-function periodLabel(months: string[]): string {
+function periodLabel(months: string[], formats: ReturnType<typeof formatsFor>): string {
   const first = asDate(months[0]!);
   const last = asDate(months[months.length - 1]!);
   const sameYear = first.getUTCFullYear() === last.getUTCFullYear();
 
-  return `${(sameYear ? monthLabel : monthYearLabel).format(first)} – ${monthYearLabel.format(last)}`;
+  // The bold Arabic PDF font has no long dash, so Arabic uses a plain one.
+  const dash = formats.month.resolvedOptions().locale.startsWith('ar') ? ' - ' : ' – ';
+  return `${(sameYear ? formats.month : formats.monthYear).format(first)}${dash}${formats.monthYear.format(last)}`;
 }
 
 /* ---------------------------------- Rules --------------------------------- */
@@ -109,8 +116,10 @@ export function buildStudentReport(
     teacherName,
     currentMonth,
     now = new Date(),
-  }: { teacherName: string; currentMonth: string; now?: Date }
+    locale = getLocale(),
+  }: { teacherName: string; currentMonth: string; now?: Date; locale?: Locale }
 ): StudentReport {
+  const formats = formatsFor(locale);
   const months = reportMonths(currentMonth);
   const inWindow = new Set(months);
 
@@ -125,7 +134,7 @@ export function buildStudentReport(
 
     return {
       month,
-      label: monthLabel.format(asDate(month)),
+      label: formats.month.format(asDate(month)),
       present,
       late,
       absent,
@@ -133,7 +142,7 @@ export function buildStudentReport(
       rate: toRate(present + late, present + late + absent),
       absences: records
         .filter((record) => record.status === 'absent')
-        .map((record) => dayInCairo(record.heldAt))
+        .map((record) => formats.day(record.heldAt))
         .reverse(),
     };
   });
@@ -147,7 +156,7 @@ export function buildStudentReport(
       const percent = percentOf(exam);
       return {
         ...exam,
-        day: dayInCairo(exam.heldAt),
+        day: formats.day(exam.heldAt),
         percent: percent === null ? null : Math.round(percent),
       };
     });
@@ -166,6 +175,7 @@ export function buildStudentReport(
   );
 
   return {
+    locale,
     student: {
       name: input.profile.name,
       code: input.profile.code,
@@ -173,8 +183,8 @@ export function buildStudentReport(
       groupName: input.profile.group.name,
     },
     teacherName,
-    preparedOn: longDate.format(now),
-    period: { months, label: periodLabel(months) },
+    preparedOn: formats.longDate.format(now),
+    period: { months, label: periodLabel(months, formats) },
     attendance: { rows, attended, total, rate: toRate(attended, total) },
     exams: { rows: examRows, average },
     fees: { rows: feeRows, owed },

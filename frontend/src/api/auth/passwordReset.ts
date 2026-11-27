@@ -1,6 +1,7 @@
 // The three requests of the password reset flow.
 
 import { postJson } from './authRequest';
+import { t, translateServerText } from '../../i18n/t';
 
 // Step 1. Asks for a reset link. The server answers the same way whether or
 // not the email belongs to an account, so success only means "request received".
@@ -8,7 +9,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
   const response = await postJson('/auth/password/forgot', { email });
 
   if (!response.ok) {
-    throw new Error('Please enter a valid email address.');
+    throw new Error(t('Please enter a valid email address.'));
   }
 }
 
@@ -36,6 +37,8 @@ export async function resetPassword(token: string, password: string): Promise<vo
   // The server uses 400 both for a dead link and for a password that breaks
   // the rules. The form already checks the rules, so 400 means the link.
   throw new InvalidResetLinkError(
-    response.data?.message ?? 'This reset link is invalid or has expired.'
+    response.data?.message
+      ? translateServerText(response.data.message)
+      : t('This reset link is invalid or has expired.')
   );
 }

@@ -5,6 +5,8 @@ import PlusIcon from '../../../../../components/icons/PlusIcon';
 import TrashIcon from '../../../../../components/icons/TrashIcon';
 import OptionsMenu from '../../../../../components/OptionsMenu';
 import { getSessionLabel } from '../../../../../utils/formatSession';
+import { t } from '../../../../../i18n/t';
+import { formatMoney } from '../../../../../i18n/format';
 
 interface GradeHeaderProps {
   grade: GradeSummary;
@@ -35,8 +37,8 @@ function GradeHeader({
 
   // The fee isn't repeated here: the line under the title already says it.
   const stats = [
-    { label: 'Students', value: String(studentCount) },
-    { label: 'Groups', value: String(groupCount) },
+    { label: t('Students'), value: String(studentCount) },
+    { label: t('Groups'), value: String(groupCount) },
   ];
 
   return (
@@ -53,7 +55,9 @@ function GradeHeader({
             {grade.name}
           </h1>
           <p className="mt-1.5 text-[15px] text-ink-secondary">
-            {`${grade.monthlyFee.toLocaleString('en-GB')} EGP per month`}
+            {t('{amount} per month', {
+              amount: formatMoney(grade.monthlyFee, { unitFirst: false }),
+            })}
           </p>
         </div>
 
@@ -65,12 +69,12 @@ function GradeHeader({
             align="left"
             items={[
               {
-                label: 'Edit grade',
+                label: t('Edit grade'),
                 icon: <PencilIcon className="h-4 w-4 text-ink-secondary" />,
                 onSelect: onEditGrade,
               },
               {
-                label: 'Delete grade',
+                label: t('Delete grade'),
                 icon: <TrashIcon className="h-4 w-4" />,
                 tone: 'danger',
                 onSelect: onDeleteGrade,
@@ -94,7 +98,7 @@ function GradeHeader({
             "
           >
             <PlusIcon className="h-[18px] w-[18px]" />
-            Add student
+            {t('Add student')}
           </button>
         </div>
       </div>
@@ -115,12 +119,12 @@ function GradeHeader({
 
         <div className="col-span-2 flex flex-col gap-1 rounded-xl bg-primary-tint px-4 py-3.5">
           <dt className="text-xs font-semibold uppercase tracking-wide text-primary">
-            Next session
+            {t('Next session')}
           </dt>
           <dd className="text-[17px] font-bold leading-snug text-ink">
             {next && grade.nextSession
               ? `${next.day} ${next.time} · ${grade.nextSession.groupName}`
-              : 'No sessions scheduled'}
+              : t('No sessions scheduled')}
           </dd>
         </div>
       </dl>

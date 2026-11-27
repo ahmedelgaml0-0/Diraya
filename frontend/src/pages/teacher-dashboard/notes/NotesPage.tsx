@@ -19,6 +19,7 @@ import {
 import NoteComposer from './components/NoteComposer';
 import NoteRow from './components/NoteRow';
 import UndoToast from './components/UndoToast';
+import { t } from '../../../i18n/t.ts';
 
 // How long "Note deleted · Undo" waits before the note is really deleted.
 const UNDO_MS = 5000;
@@ -65,7 +66,7 @@ function NotesPage() {
 
     deleteNote(note.id).catch((caught: unknown) => {
       show(note.id);
-      setDeleteError(caught instanceof Error ? caught.message : 'Couldn’t delete the note.');
+      setDeleteError(caught instanceof Error ? caught.message : t('Couldn’t delete the note.'));
     });
   }, [deleteNote]);
 
@@ -110,8 +111,8 @@ function NotesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="My notes"
-        description="Reminders for yourself. Pin the ones you need to keep in sight."
+        title={t('My notes')}
+        description={t('Reminders for yourself. Pin the ones you need to keep in sight.')}
         actions={
           <div className="flex w-full gap-2.5 sm:w-auto">
             <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-border bg-surface px-3 text-ink-muted focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary-tint sm:w-64 sm:flex-none">
@@ -120,8 +121,8 @@ function NotesPage() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search notes"
-                aria-label="Search notes"
+                placeholder={t('Search notes')}
+                aria-label={t('Search notes')}
                 disabled={!hasNotes && !isSearching}
                 className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted disabled:cursor-not-allowed"
               />
@@ -131,7 +132,7 @@ function NotesPage() {
               htmlFor={sortId}
               className="sr-only"
             >
-              Sort notes
+              {t('Sort notes')}
             </label>
             <select
               id={sortId}
@@ -140,8 +141,8 @@ function NotesPage() {
               disabled={!hasNotes}
               className="h-10 cursor-pointer rounded-[10px] border border-border bg-surface px-2.5 text-[13px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
+              <option value="newest">{t('Newest first')}</option>
+              <option value="oldest">{t('Oldest first')}</option>
             </select>
           </div>
         }
@@ -149,7 +150,7 @@ function NotesPage() {
 
       {notesData.state.status === 'error' ? (
         <SectionError
-          title="We couldn’t load your notes"
+          title={t('We couldn’t load your notes')}
           error={notesData.state.error}
           onRetry={notesData.reload}
         />
@@ -187,25 +188,26 @@ function NotesPage() {
             </ul>
           ) : !hasNotes ? (
             <section
-              aria-label="Your notes"
+              aria-label={t('Your notes')}
               className="flex flex-col items-center rounded-[14px] border border-dashed border-border-strong bg-surface px-6 py-12 text-center"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-tint text-primary">
                 <NotesIcon className="h-7 w-7" />
               </span>
-              <h2 className="mt-4 text-base font-bold text-ink">No notes yet</h2>
+              <h2 className="mt-4 text-base font-bold text-ink">{t('No notes yet')}</h2>
               <p className="mt-1 max-w-sm text-sm text-ink-secondary">
-                Things to print, people to call, ideas for next week. Write them above and they’ll
-                be waiting here.
+                {t(
+                  'Things to print, people to call, ideas for next week. Write them above and they’ll be waiting here.'
+                )}
               </p>
               <p className="mt-4 flex items-center gap-1.5 text-[13px] text-ink-muted">
                 <PinIcon className="h-4 w-4" />
-                Pin a note to keep it at the top.
+                {t('Pin a note to keep it at the top.')}
               </p>
             </section>
           ) : matches.length === 0 ? (
             <p className="rounded-[14px] border border-border bg-surface px-5 py-8 text-center text-sm text-ink-secondary">
-              No notes match “{query.trim()}”.
+              {t('No notes match “{query}”.', { query: query.trim() })}
             </p>
           ) : (
             <div className="flex flex-col gap-5">
@@ -214,14 +216,18 @@ function NotesPage() {
                   aria-live="polite"
                   className="text-[13px] text-ink-muted"
                 >
-                  {matches.length} of {visible.length} notes match “{query.trim()}”
+                  {t('{count} of {total} notes match “{query}”', {
+                    count: matches.length,
+                    total: visible.length,
+                    query: query.trim(),
+                  })}
                 </p>
               )}
 
               {groups.map((group) => (
                 <section
                   key={group.key}
-                  aria-label={group.label || 'Search results'}
+                  aria-label={group.label || t('Search results')}
                 >
                   {group.label && (
                     <h2 className="mb-2 flex items-center gap-2 px-0.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -252,7 +258,7 @@ function NotesPage() {
 
       {pending && (
         <UndoToast
-          message="Note deleted"
+          message={t('Note deleted')}
           onUndo={undo}
           onClose={commitPending}
         />

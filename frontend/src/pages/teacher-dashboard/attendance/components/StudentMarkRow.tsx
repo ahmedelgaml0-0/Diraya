@@ -8,6 +8,7 @@ import OptionsMenu from '../../../../components/OptionsMenu';
 import type { DraftMark } from '../../../../hooks/attendance/useAttendanceSheet';
 import { ATTENDANCE_STATUS } from '../../../../utils/attendanceStatus';
 import { getInitials } from '../../../../utils/initials';
+import { t } from '../../../../i18n/t';
 
 interface StudentMarkRowProps {
   student: SheetStudent;
@@ -52,7 +53,11 @@ function StudentMarkRow({
           disabled={disabled}
           // The name is in the label, so a screen reader hears who it is
           // AND what tapping will do.
-          aria-label={`${student.name}: ${look.label}. Tap to mark ${ATTENDANCE_STATUS[nextOnTap(mark.status)].label.toLowerCase()}.`}
+          aria-label={t('{name}: {status}. Tap to mark {next}.', {
+            name: student.name,
+            status: t(look.label),
+            next: t(ATTENDANCE_STATUS[nextOnTap(mark.status)].label),
+          })}
           className={`
             flex h-11 w-[112px] shrink-0 items-center justify-center gap-2 rounded-[10px]
             text-sm font-bold
@@ -63,8 +68,8 @@ function StudentMarkRow({
             ${look.classes}
           `}
         >
-          <span aria-hidden="true">{look.symbol}</span>
-          {look.label}
+          <span aria-hidden="true">{t(look.symbol)}</span>
+          {t(look.label)}
         </button>
 
         <span
@@ -79,8 +84,8 @@ function StudentMarkRow({
           <span className="truncate text-[13px] text-ink-secondary">
             <span className="font-mono">{student.code}</span>
             {student.isMakeUp && (
-              <span className="ml-2 rounded-full bg-primary-tint px-2 py-0.5 text-xs font-semibold text-primary">
-                Make-up · {student.groupName}
+              <span className="ms-2 rounded-full bg-primary-tint px-2 py-0.5 text-xs font-semibold text-primary">
+                {t('Make-up')} · {student.groupName}
               </span>
             )}
           </span>
@@ -91,7 +96,7 @@ function StudentMarkRow({
             type="button"
             onClick={onRemove}
             disabled={disabled}
-            aria-label={`Take ${student.name} off this sheet`}
+            aria-label={t('Take {name} off this sheet', { name: student.name })}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <XIcon />
@@ -99,23 +104,23 @@ function StudentMarkRow({
         )}
 
         <OptionsMenu
-          label={`More marks for ${student.name}`}
+          label={t('More marks for {name}', { name: student.name })}
           trigger={<MoreHorizontalIcon className="h-[18px] w-[18px]" />}
           buttonClassName="h-11 w-11 shrink-0 rounded-[10px] text-ink-secondary hover:bg-surface-hover"
           items={STATUSES.map((status) => ({
-            label: `${ATTENDANCE_STATUS[status].symbol}  ${ATTENDANCE_STATUS[status].label}`,
+            label: `${t(ATTENDANCE_STATUS[status].symbol)}  ${t(ATTENDANCE_STATUS[status].label)}`,
             onSelect: () => onSetStatus(status),
           }))}
         />
       </div>
 
       {showsReason && (
-        <div className="mt-2 flex items-center gap-2 sm:pl-[160px]">
+        <div className="mt-2 flex items-center gap-2 sm:ps-[160px]">
           <label
             htmlFor={reasonId}
             className="sr-only"
           >
-            Reason for {student.name}
+            {t('Reason for {name}', { name: student.name })}
           </label>
           <input
             id={reasonId}
@@ -124,7 +129,7 @@ function StudentMarkRow({
             onChange={(event) => onSetReason(event.target.value)}
             disabled={disabled}
             maxLength={200}
-            placeholder="Reason (optional), e.g. sick"
+            placeholder={t('Reason (optional), e.g. sick')}
             className="h-10 w-full max-w-sm rounded-[10px] border border-border bg-surface px-3 text-sm text-ink outline-none placeholder:text-ink-muted focus:border-primary focus:ring-[3px] focus:ring-primary-tint"
           />
         </div>

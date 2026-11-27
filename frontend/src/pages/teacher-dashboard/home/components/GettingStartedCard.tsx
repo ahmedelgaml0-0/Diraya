@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 
 import CheckCircleIcon from '../../../../components/icons/CheckCircleIcon';
 import ChevronRightIcon from '../../../../components/icons/ChevronRightIcon';
+import { t } from '../../../../i18n/t';
+import type { MessageKey } from '../../../../i18n/t';
 
 export type SetupDone = { students: boolean; exam: boolean; payment: boolean };
 
-const steps: { key: keyof SetupDone; to: string; title: string; description: string }[] = [
+const steps: { key: keyof SetupDone; to: string; title: MessageKey; description: MessageKey }[] = [
   {
     key: 'students',
     to: '/teacher/students',
@@ -34,9 +36,9 @@ function GettingStartedCard({ done }: { done: SetupDone }) {
   return (
     <section className="rounded-[14px] border border-primary/15 bg-surface">
       <div className="px-5 pb-4 pt-5">
-        <h2 className="text-[17px] font-bold text-ink">Set up your workspace</h2>
+        <h2 className="text-[17px] font-bold text-ink">{t('Set up your workspace')}</h2>
         <p className="mt-1 text-sm text-ink-secondary">
-          Three steps to get Diraya ready for your classes.
+          {t('Three steps to get Diraya ready for your classes.')}
         </p>
       </div>
 
@@ -71,13 +73,13 @@ function GettingStartedCard({ done }: { done: SetupDone }) {
                 <span
                   className={`text-sm font-semibold ${done[key] ? 'text-ink-muted line-through' : 'text-ink'}`}
                 >
-                  {title}
-                  {done[key] && <span className="sr-only"> (done)</span>}
+                  {t(title)}
+                  {done[key] && <span className="sr-only"> {t('(done)')}</span>}
                 </span>
-                <span className="text-[13px] text-ink-secondary">{description}</span>
+                <span className="text-[13px] text-ink-secondary">{t(description)}</span>
               </span>
 
-              <ChevronRightIcon className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+              <ChevronRightIcon className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 motion-reduce:transition-none" />
             </Link>
           </li>
         ))}

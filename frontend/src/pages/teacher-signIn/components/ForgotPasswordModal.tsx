@@ -9,6 +9,8 @@ import { emailError as checkEmail } from '../../../utils/authFormRules.ts';
 import { waitForMinimumLoading } from '../../../utils/minimumDelay.ts';
 
 import AuthTextField from './AuthTextField.tsx';
+import { t } from '../../../i18n/t';
+import { tRich } from '../../../i18n/rich';
 
 interface ForgotPasswordModalProps {
   // The email already typed into the sign-in form, if any.
@@ -119,7 +121,7 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
 
       // requestPasswordReset only throws messages written for users.
       setRequestError(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t('Something went wrong. Please try again.')
       );
       setPhase('form');
     }
@@ -175,9 +177,9 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
           type="button"
           onClick={startClosing}
           disabled={isSending}
-          aria-label="Close password reset window"
+          aria-label={t('Close password reset window')}
           className="
-            absolute top-5 right-5
+            absolute top-5 end-5
 
             flex items-center justify-center
             w-8 h-8
@@ -227,23 +229,24 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
               id="forgot-password-title"
               className="mt-4 text-2xl font-bold text-ink"
             >
-              Check your inbox
+              {t('Check your inbox')}
             </h2>
 
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              If an account exists for{' '}
-              <span className="font-semibold text-ink break-all">{email.trim()}</span>, we've
-              sent a link to reset your password. It expires in 30 minutes.
+              {tRich(
+                "If an account exists for {email}, we've sent a link to reset your password. It expires in 30 minutes.",
+                { email: <span className="font-semibold text-ink break-all">{email.trim()}</span> }
+              )}
             </p>
 
-            <p className="mt-3 text-xs text-ink-muted">This window will close by itself.</p>
+            <p className="mt-3 text-xs text-ink-muted">{t('This window will close by itself.')}</p>
 
             {/* Thin bar that empties while the message is visible, so the
                 automatic close is expected and not a surprise. */}
             <span
               aria-hidden="true"
               className="
-                absolute bottom-0 left-0
+                absolute bottom-0 start-0
                 h-1 w-0
                 bg-success
 
@@ -258,14 +261,13 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
           <>
             <h2
               id="forgot-password-title"
-              className="pr-8 text-2xl font-bold text-ink"
+              className="pe-8 text-2xl font-bold text-ink"
             >
-              Forgot your password?
+              {t('Forgot your password?')}
             </h2>
 
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              Enter the email you use for Diraya and we'll send you a link to choose a new
-              password.
+              {t("Enter the email you use for Diraya and we'll send you a link to choose a new password.")}
             </p>
 
             {requestError && (
@@ -295,7 +297,7 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
               <AuthTextField
                 ref={emailInputRef}
                 id="forgot-password-email"
-                label="Email address"
+                label={t('Email address')}
                 icon={MailIcon}
                 type="email"
                 name="email"
@@ -354,10 +356,10 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
                 {isSending ? (
                   <>
                     <PencilLoader />
-                    <span aria-live="polite">Sending link...</span>
+                    <span aria-live="polite">{t('Sending link...')}</span>
                   </>
                 ) : (
-                  'Send reset link'
+                  t('Send reset link')
                 )}
               </button>
             </form>
@@ -391,7 +393,7 @@ function ForgotPasswordModal({ initialEmail, onClose }: ForgotPasswordModalProps
                 disabled:cursor-not-allowed
               "
             >
-              Back to sign in
+              {t('Back to sign in')}
             </button>
           </>
         )}

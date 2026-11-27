@@ -9,6 +9,8 @@ import {
   primaryButtonClasses,
   secondaryButtonClasses,
 } from '../../../../../components/formStyles';
+import { t } from '../../../../../i18n/t';
+import { plural } from '../../../../../i18n/plurals';
 
 interface GroupFormDialogProps {
   gradeName: string;
@@ -22,7 +24,7 @@ interface GroupFormDialogProps {
 // Must match the limit the backend enforces.
 const NAME_MAX_LENGTH = 60;
 
-// "Add group" and, with a `group`, "Rename group".
+// t('Add group') and, with a `group`, t('Rename group').
 //
 // Only the name for now. The weekly schedule gets its own form in the next
 // step: it is a list of days and times, too much to squeeze in here.
@@ -48,13 +50,15 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
     const trimmed = name.trim();
 
     if (!trimmed) {
-      setNameError('Enter a name for the group.');
+      setNameError(t('Enter a name for the group.'));
       inputRef.current?.focus();
       return;
     }
 
     if (trimmed.length > NAME_MAX_LENGTH) {
-      setNameError(`Keep the name under ${NAME_MAX_LENGTH} characters.`);
+      setNameError(
+        t('Keep the name under {length}.', { length: plural(NAME_MAX_LENGTH, 'character') })
+      );
       inputRef.current?.focus();
       return;
     }
@@ -70,11 +74,11 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
       console.error(error);
 
       if (error instanceof ApiError && error.code === 'GROUP_NAME_TAKEN') {
-        setNameError(`${gradeName} already has a group with this name.`);
+        setNameError(t('{grade} already has a group with this name.', { grade: gradeName }));
         inputRef.current?.focus();
       } else {
         setFormError(
-          error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+          error instanceof Error ? error.message : t('Something went wrong. Please try again.')
         );
       }
 
@@ -84,9 +88,11 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
 
   return (
     <DialogShell
-      title={isEditing ? 'Rename group' : 'Add group'}
+      title={isEditing ? t('Rename group') : t('Add group')}
       description={
-        isEditing ? undefined : `A class inside ${gradeName}, like “Group A” or “Saturday group”.`
+        isEditing
+          ? undefined
+          : t('A class inside {grade}, like “Group A” or “Saturday group”.', { grade: gradeName })
       }
       onRequestClose={requestClose}
       isBusy={isSaving}
@@ -111,7 +117,7 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
             htmlFor={nameId}
             className="text-sm font-semibold text-ink"
           >
-            Group name
+            {t('Group name')}
           </label>
           <input
             ref={inputRef}
@@ -123,7 +129,7 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
               if (nameError) setNameError(null);
             }}
             disabled={isSaving}
-            placeholder="e.g. Group A"
+            placeholder={t('e.g. Group A')}
             maxLength={NAME_MAX_LENGTH + 10}
             autoComplete="off"
             aria-invalid={Boolean(nameError)}
@@ -147,7 +153,7 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
             disabled={isSaving}
             className={secondaryButtonClasses}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="submit"
@@ -155,7 +161,7 @@ function GroupFormDialog({ gradeName, group, onSubmit, onClose }: GroupFormDialo
             aria-busy={isSaving}
             className={primaryButtonClasses}
           >
-            {isSaving ? 'Saving…' : isEditing ? 'Save' : 'Add group'}
+            {isSaving ? t('Saving…') : isEditing ? t('Save') : t('Add group')}
           </button>
         </div>
       </form>

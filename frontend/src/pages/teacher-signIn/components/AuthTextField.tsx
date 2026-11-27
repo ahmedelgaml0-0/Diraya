@@ -6,6 +6,7 @@ import {
   type Ref,
 } from 'react';
 import { EyeIcon } from '../../../components/icons/index';
+import { t } from '../../../i18n/t';
 
 interface AuthTextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> {
@@ -63,7 +64,7 @@ function AuthTextField({
         <Icon
           className="
             absolute
-            left-4
+            start-4
             top-1/2
             -translate-y-1/2
             pointer-events-none
@@ -79,7 +80,7 @@ function AuthTextField({
           aria-describedby={hasError ? errorId : undefined}
           className={`
             w-full h-[50px]
-            pl-14 ${isPassword ? 'pr-12' : 'pr-4'}
+            ps-14 ${isPassword ? 'pe-12' : 'pe-4'}
             border rounded-md
             bg-surface
             shadow-sm shadow-ink/5
@@ -104,11 +105,11 @@ function AuthTextField({
             type="button"
             onClick={() => setIsRevealed((prev) => !prev)}
             disabled={disabled}
-            aria-label={`${isRevealed ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+            aria-label={`${isRevealed ? t('Hide') : t('Show')} ${label.toLowerCase()}`}
             aria-pressed={isRevealed}
             className="
               absolute
-              right-3
+              end-3
               top-1/2
               -translate-y-1/2
 
@@ -135,7 +136,7 @@ function AuthTextField({
         <p
           id={errorId}
           role={errorRole}
-          className="text-xs text-danger mt-1.5 pl-1"
+          className="text-xs text-danger mt-1.5 ps-1"
         >
           {error}
         </p>

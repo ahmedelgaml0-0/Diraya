@@ -110,4 +110,37 @@ describe('buildParentMessage', () => {
     assert.equal(line('skipped', 0), 'Skipped this month');
     assert.equal(line('not-due', 0), 'Nothing due');
   });
+
+  it('counts a single point as "1 point"', () => {
+    const message = buildParentMessage(
+      profileWith({ marks: { average: 70, examCount: 2, changeSinceLastMonth: 1 } }),
+      'Ahmed'
+    );
+    assert.match(message, /up 1 point from last month/);
+  });
+});
+
+describe('buildParentMessage in Arabic', () => {
+  it('the same message, in Arabic, with Western digits', () => {
+    assert.equal(
+      buildParentMessage(full, 'Ahmed Samy', 'ar'),
+      [
+        'مرحبًا! معك Ahmed Samy، مدرس Karim. إليك تحديثًا سريعًا عن Karim Adel:',
+        '',
+        '*الحضور:* 79% (22 من 28 حصة)',
+        '*متوسط الدرجات:* 66% في 5 امتحانات، بانخفاض نقطتين عن الشهر الماضي',
+        '*مصروفات أكتوبر:* مدفوعة جزئيًا، 175 من 350 ج.م',
+        '*آخر حصة:* حاضر يوم الخميس، 29 أكتوبر',
+        '',
+        'لا تتردد في الرد هنا بأي سؤال.',
+      ].join('\n')
+    );
+  });
+
+  it('a brand-new student still gets a message in Arabic', () => {
+    assert.doesNotMatch(
+      buildParentMessage(profileWith({}), 'Ahmed', 'ar'),
+      /Hello|Nothing|Feel free/
+    );
+  });
 });

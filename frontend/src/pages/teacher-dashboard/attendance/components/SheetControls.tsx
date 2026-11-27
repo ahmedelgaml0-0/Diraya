@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import type { AttendanceGradeOption, IsoDay } from '../../../../api/attendance/attendance';
+import { t } from '../../../../i18n/t';
 
 interface SheetControlsProps {
   grades: AttendanceGradeOption[];
@@ -48,7 +49,7 @@ function SheetControls({
           htmlFor={gradeFieldId}
           className="text-xs font-semibold uppercase tracking-wide text-ink-muted"
         >
-          Grade
+          {t('Grade')}
         </label>
         <select
           id={gradeFieldId}
@@ -78,7 +79,7 @@ function SheetControls({
           htmlFor={groupFieldId}
           className="text-xs font-semibold uppercase tracking-wide text-ink-muted"
         >
-          Group
+          {t('Group')}
         </label>
         <select
           id={groupFieldId}
@@ -103,7 +104,7 @@ function SheetControls({
           htmlFor={dateFieldId}
           className="text-xs font-semibold uppercase tracking-wide text-ink-muted"
         >
-          Day
+          {t('Day')}
         </label>
         <input
           id={dateFieldId}

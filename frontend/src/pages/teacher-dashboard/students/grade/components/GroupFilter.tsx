@@ -1,5 +1,6 @@
 import type { GroupSummary } from '../../../../../api/students/groups';
 import PlusIcon from '../../../../../components/icons/PlusIcon';
+import { t } from '../../../../../i18n/t';
 
 // Which students the table shows: everyone, or one group. (Every student is
 // in a group, so there is no "no group" choice.)
@@ -35,7 +36,7 @@ function GroupFilter({
   onAddGroup,
 }: GroupFilterProps) {
   const options: { key: string; value: GroupFilterValue; label: string; count: number }[] = [
-    { key: 'all', value: 'all', label: 'All students', count: totalCount },
+    { key: 'all', value: 'all', label: t('All students'), count: totalCount },
     ...groups.map((group) => ({
       key: group.id,
       value: { groupId: group.id },
@@ -47,7 +48,7 @@ function GroupFilter({
   return (
     <div
       role="group"
-      aria-label="Show students by group"
+      aria-label={t('Show students by group')}
       // One scrolling row on phones, wrapping rows from tablet width up.
       className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
     >
@@ -101,7 +102,7 @@ function GroupFilter({
         "
       >
         <PlusIcon className="h-4 w-4" />
-        Group
+        {t('Group')}
       </button>
     </div>
   );

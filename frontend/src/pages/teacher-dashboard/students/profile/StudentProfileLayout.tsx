@@ -20,6 +20,8 @@ import { downloadStudentReport } from './report/downloadReport';
 import { buildStudentReport } from './report/reportData';
 import ShareWithParentDialog from './share/ShareWithParentDialog';
 import type { ProfileActions, ProfileOutletContext } from './profileTypes';
+import { t } from '../../../../i18n/t';
+import type { Locale } from '../../../../i18n/locale';
 
 // The route: /teacher/students/:studentId and its tabs.
 //
@@ -53,7 +55,7 @@ function StudentProfileContent({ studentId }: { studentId: string }) {
     return () => clearTimeout(timer);
   }, [reportStatus]);
 
-  const downloadReport = async () => {
+  const downloadReport = async (locale?: Locale) => {
     if (state.status !== 'ready' || !user || reportStatus === 'working') return;
 
     setReportStatus('working');
@@ -62,7 +64,7 @@ function StudentProfileContent({ studentId }: { studentId: string }) {
       const { profile, attendance, exams, payments } = state.data;
       const report = buildStudentReport(
         { profile, attendance, exams, payments },
-        { teacherName: user.name, currentMonth: todayInCairo().slice(0, 7) }
+        { teacherName: user.name, currentMonth: todayInCairo().slice(0, 7), locale }
       );
       await downloadStudentReport(report);
       setReportStatus('idle');
@@ -90,15 +92,15 @@ function StudentProfileContent({ studentId }: { studentId: string }) {
   return (
     <div className="flex flex-col gap-5">
       <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 flex-wrap items-center gap-2 pl-1 text-sm"
+        aria-label={t('Breadcrumb')}
+        className="flex min-w-0 flex-wrap items-center gap-2 ps-1 text-sm"
       >
         <Link
           to="/teacher/students"
           className={`flex items-center gap-1 ${linkClasses}`}
         >
           <ChevronRightIcon className="h-4 w-4 rotate-180" />
-          Students
+          {t('Students')}
         </Link>
         {state.status === 'ready' && (
           <>
@@ -134,7 +136,7 @@ function StudentProfileContent({ studentId }: { studentId: string }) {
 
       {state.status === 'error' && (
         <SectionError
-          title="We couldn’t load this student"
+          title={t('We couldn’t load this student')}
           error={state.error}
           onRetry={actions.retry}
         />
@@ -142,15 +144,15 @@ function StudentProfileContent({ studentId }: { studentId: string }) {
 
       {state.status === 'not-found' && (
         <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
-          <h1 className="text-lg font-bold text-ink">This student doesn’t exist</h1>
+          <h1 className="text-lg font-bold text-ink">{t('This student doesn’t exist')}</h1>
           <p className="max-w-sm text-sm text-ink-secondary">
-            They may have been removed, or the link is wrong.
+            {t('They may have been removed, or the link is wrong.')}
           </p>
           <Link
             to="/teacher/students"
             className="mt-3 flex h-11 items-center rounded-[10px] border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Back to your students
+            {t('Back to your students')}
           </Link>
         </section>
       )}
@@ -222,8 +224,8 @@ function StudentProfileContent({ studentId }: { studentId: string }) {
                 : 'fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-page shadow-lg'
             }
           >
-            {reportStatus === 'working' && 'Preparing the PDF report…'}
-            {reportStatus === 'failed' && 'Couldn’t create the PDF report. Please try again.'}
+            {reportStatus === 'working' && t('Preparing the PDF report…')}
+            {reportStatus === 'failed' && t('Couldn’t create the PDF report. Please try again.')}
           </p>
         </>
       )}
@@ -242,7 +244,7 @@ function ProfileSkeleton() {
       role="status"
       className="flex animate-pulse flex-col gap-5"
     >
-      <span className="sr-only">Loading student</span>
+      <span className="sr-only">{t('Loading student')}</span>
       <div className="h-[200px] rounded-2xl border border-border bg-surface" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="h-28 rounded-[14px] bg-surface" />

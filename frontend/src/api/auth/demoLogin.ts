@@ -1,5 +1,6 @@
 import type { User } from '../../context/AuthContext';
 import { postJson } from './authRequest';
+import { t } from '../../i18n/t';
 
 // Asks the server for a demo session. The server creates a brand-new
 // temporary teacher for this visitor, fills it with sample data, sets the
@@ -13,5 +14,5 @@ export async function demoLoginRequest(): Promise<User> {
     return response.data.user;
   }
 
-  throw new Error('Could not load the demo. Please try again.');
+  throw new Error(t('Could not load the demo. Please try again.'));
 }

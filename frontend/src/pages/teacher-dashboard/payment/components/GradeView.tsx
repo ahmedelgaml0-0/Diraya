@@ -7,6 +7,7 @@ import { useGradePayments } from '../../../../hooks/payments/usePayments';
 
 import { GradeTiles, MonthGrid, MonthList, StatusLegend } from './GradeSections';
 import StudentMonthDialog from './StudentMonthDialog';
+import { t } from '../../../../i18n/t.ts';
 
 interface GradeViewProps {
   gradeId: string;
@@ -48,7 +49,7 @@ function GradeView({ gradeId, month, onRecord }: GradeViewProps) {
   if (payments.state.status === 'error') {
     return (
       <SectionError
-        title="We couldn’t load this grade’s payments"
+        title={t('We couldn’t load this grade’s payments')}
         error={payments.state.error}
         onRetry={payments.reload}
       />
@@ -58,7 +59,7 @@ function GradeView({ gradeId, month, onRecord }: GradeViewProps) {
   if (payments.state.status === 'not-found') {
     return (
       <p className="rounded-2xl border border-border bg-surface px-6 py-10 text-center text-sm text-ink-secondary">
-        This grade doesn’t exist any more. Pick another one above.
+        {t('This grade doesn’t exist any more. Pick another one above.')}
       </p>
     );
   }
@@ -69,7 +70,7 @@ function GradeView({ gradeId, month, onRecord }: GradeViewProps) {
         role="status"
         className="h-[420px] animate-pulse rounded-2xl border border-border bg-surface"
       >
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t('Loading')}</span>
       </div>
     );
   }
@@ -95,7 +96,9 @@ function GradeView({ gradeId, month, onRecord }: GradeViewProps) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-bold tracking-tight text-ink">{data.grade.name}</h2>
-        <p className="text-sm text-ink-secondary">{formatMoney(data.grade.fee)} / month</p>
+        <p className="text-sm text-ink-secondary">
+          {t('{amount} / month', { amount: formatMoney(data.grade.fee) })}
+        </p>
       </div>
 
       <GradeTiles data={data} />
@@ -107,19 +110,19 @@ function GradeView({ gradeId, month, onRecord }: GradeViewProps) {
         <div className="flex flex-wrap items-center gap-2.5 border-b border-border-strong px-4 py-3.5 sm:px-5">
           <h2
             id="grade-students-title"
-            className="mr-auto text-base font-bold text-ink"
+            className="me-auto text-base font-bold text-ink"
           >
-            <span className="hidden md:inline">Month by month</span>
+            <span className="hidden md:inline">{t('Month by month')}</span>
             <span className="md:hidden">{formatMonth(month)}</span>
           </h2>
 
           {data.groups.length > 1 && (
             <div
               role="group"
-              aria-label="Show by group"
+              aria-label={t('Show by group')}
               className="flex gap-1.5 overflow-x-auto"
             >
-              {[{ id: null, name: 'All' }, ...data.groups].map((group) => (
+              {[{ id: null, name: t('All') }, ...data.groups].map((group) => (
                 <button
                   key={group.id ?? 'all'}
                   type="button"
@@ -139,13 +142,13 @@ function GradeView({ gradeId, month, onRecord }: GradeViewProps) {
             onClick={() => updateParams('owes', owesOnly ? null : '1')}
             className={pill(owesOnly)}
           >
-            Owes money
+            {t('Owes money')}
           </button>
         </div>
 
         {rows.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-ink-secondary">
-            {owesOnly ? 'Nobody here owes anything.' : 'No students in this group.'}
+            {owesOnly ? t('Nobody here owes anything.') : t('No students in this group.')}
           </p>
         ) : (
           <>

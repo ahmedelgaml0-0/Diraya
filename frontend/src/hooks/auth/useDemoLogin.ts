@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { demoLoginRequest } from '../../api/auth/demoLogin';
 import type { User } from '../../context/AuthContext';
 import { waitForMinimumLoading } from '../../utils/minimumDelay';
+import { t } from '../../i18n/t';
 
 // "Try the demo". Used by both the sign-in section and the sign-up window.
 //
@@ -47,7 +48,7 @@ function useDemoLogin(onAuthSuccess: (user: User) => void) {
       // demoLoginRequest only throws messages written for users (for example
       // the "too many attempts" one), so they are safe to show.
       setDemoError(
-        error instanceof Error ? error.message : 'Could not load the demo. Please try again.'
+        error instanceof Error ? error.message : t('Could not load the demo. Please try again.')
       );
     } finally {
       setIsDemoLoading(false);

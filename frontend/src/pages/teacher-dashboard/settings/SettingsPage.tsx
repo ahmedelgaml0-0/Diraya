@@ -4,6 +4,7 @@ import { useAccount } from '../../../hooks/settings/useAccount';
 import AppearanceCard from './components/AppearanceCard';
 import PasswordCard from './components/PasswordCard';
 import ProfileCard from './components/ProfileCard';
+import { t } from '../../../i18n/t.ts';
 
 // The account sections need the server; Appearance doesn't, so it shows
 // even while the account is loading or failed to load.
@@ -14,7 +15,7 @@ function SettingsPage() {
     <div className="flex flex-col gap-6">
       {state.status === 'error' ? (
         <SectionError
-          title="We couldn’t load your account"
+          title={t('We couldn’t load your account')}
           error={state.error}
           onRetry={reload}
         />
@@ -25,7 +26,7 @@ function SettingsPage() {
         >
           <div className="h-[360px] animate-pulse rounded-2xl border border-border bg-surface" />
           <div className="h-[420px] animate-pulse rounded-2xl border border-border bg-surface" />
-          <span className="sr-only">Loading your account</span>
+          <span className="sr-only">{t('Loading your account')}</span>
         </div>
       ) : (
         <>

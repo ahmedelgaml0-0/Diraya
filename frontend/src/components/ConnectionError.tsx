@@ -4,6 +4,7 @@ import { CONNECTION_COPY } from '../utils/connectionProblem';
 
 import DirayaMark from './DirayaMark';
 import RefreshIcon from './icons/RefreshIcon';
+import { t } from '../i18n/t';
 
 type ConnectionErrorProps = {
   // Asks the server again. Resolves to true when it answered.
@@ -27,13 +28,13 @@ function ConnectionError({ onRetry }: ConnectionErrorProps) {
   return (
     <main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-page">
       {/* Brand. A label, not a heading: the heading is the message below. */}
-      <header className="absolute left-6 top-6 sm:left-10 sm:top-8 lg:left-14 lg:top-10">
+      <header className="absolute start-6 top-6 sm:start-10 sm:top-8 lg:start-14 lg:top-10">
         <div className="flex items-center gap-3">
           <DirayaMark className="h-10 w-10 text-primary-solid dark:text-white sm:h-11 sm:w-11" />
 
           <div>
-            <p className="text-lg font-bold leading-tight text-ink sm:text-xl">Diraya</p>
-            <p className="mt-0.5 text-xs text-ink-muted">For private tutors</p>
+            <p className="text-lg font-bold leading-tight text-ink sm:text-xl">{t('Diraya')}</p>
+            <p className="mt-0.5 text-xs text-ink-muted">{t('For private tutors')}</p>
           </div>
         </div>
       </header>
@@ -53,11 +54,11 @@ function ConnectionError({ onRetry }: ConnectionErrorProps) {
           {/* role="alert" makes screen readers announce the problem. */}
           <div role="alert">
             <h1 className="mt-6 text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-3xl lg:text-[34px]">
-              {copy.title}
+              {t(copy.title)}
             </h1>
 
             <p className="mx-auto mt-3 max-w-[460px] text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-              {copy.message}
+              {t(copy.message)}
             </p>
           </div>
 
@@ -81,7 +82,7 @@ function ConnectionError({ onRetry }: ConnectionErrorProps) {
             <RefreshIcon
               className={`h-5 w-5 ${isRetrying ? 'animate-spin motion-reduce:animate-none' : ''}`}
             />
-            {isRetrying ? 'Trying…' : 'Try again'}
+            {isRetrying ? t('Trying…') : t('Try again')}
           </button>
 
           {/* Says the click did something, even when the answer is "not yet". */}
@@ -89,7 +90,7 @@ function ConnectionError({ onRetry }: ConnectionErrorProps) {
             aria-live="polite"
             className="mt-4 min-h-5 text-sm text-ink-muted"
           >
-            {stillFailing && 'Still no answer. Please try again in a little while.'}
+            {stillFailing && t('Still no answer. Please try again in a little while.')}
           </p>
         </div>
       </section>

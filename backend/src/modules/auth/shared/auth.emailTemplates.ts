@@ -1,5 +1,7 @@
 // Shared building blocks for the emails the auth module sends.
 
+import type { EmailLocale } from '../../../utils/emailLocale';
+
 export type EmailContent = {
   subject: string;
   // Plain-text version, shown by email apps that do not render HTML.
@@ -20,10 +22,16 @@ export function escapeHtml(value: string): string {
 }
 
 // The frame every email shares: width, font and the Diraya name on top.
-export function wrapHtml(bodyHtml: string): string {
+// Arabic reads right to left; Tahoma is on nearly every device and has Arabic.
+export function wrapHtml(bodyHtml: string, locale: EmailLocale = 'en'): string {
+  const isArabic = locale === 'ar';
+  const direction = isArabic
+    ? 'direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif;'
+    : 'font-family: Arial, Helvetica, sans-serif;';
+
   return `
-<div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #171a2b;">
-  <p style="font-size: 20px; font-weight: bold; margin: 0 0 24px;">Diraya</p>
+<div dir="${isArabic ? 'rtl' : 'ltr'}" lang="${locale}" style="${direction} max-width: 480px; margin: 0 auto; padding: 24px; color: #171a2b;">
+  <p style="font-size: 20px; font-weight: bold; margin: 0 0 24px;">${isArabic ? 'دراية' : 'Diraya'}</p>
   ${bodyHtml}
 </div>`.trim();
 }

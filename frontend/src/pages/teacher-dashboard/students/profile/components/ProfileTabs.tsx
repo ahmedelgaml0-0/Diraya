@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { t } from '../../../../../i18n/t';
 
 // Each tab is its own URL (/teacher/students/42/attendance), so refresh, the
 // Back button and a pasted link all open the right tab.
@@ -14,12 +15,12 @@ const TABS = [
   { to: 'marks', label: 'Exams & marks', end: false },
   { to: 'payments', label: 'Payments', end: false },
   { to: 'notes', label: 'Notes', end: false },
-];
+] as const;
 
 function ProfileTabs() {
   return (
     <nav
-      aria-label="Student profile"
+      aria-label={t('Student profile')}
       // Scrolls sideways on phones instead of wrapping onto two lines.
       className="overflow-x-auto border-b border-border-strong"
     >
@@ -40,7 +41,7 @@ function ProfileTabs() {
                 }
               `}
             >
-              {label}
+              {t(label)}
             </NavLink>
           </li>
         ))}

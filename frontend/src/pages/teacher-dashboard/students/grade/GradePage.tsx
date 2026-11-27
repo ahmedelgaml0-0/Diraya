@@ -15,7 +15,6 @@ import OptionsMenu from '../../../../components/OptionsMenu';
 import SectionError from '../../../../components/SectionError';
 import { useDelayedFlag } from '../../../../hooks/useDelayedFlag';
 import { useGradePage } from '../../../../hooks/students/useGradePage';
-import { pluralize } from '../../../../utils/formatSession';
 import { sortStudents, type SortOrder } from '../../../../utils/studentOrder';
 
 import DeleteGradeDialog from '../components/DeleteGradeDialog';
@@ -28,6 +27,8 @@ import GroupFilter, { type GroupFilterValue } from './components/GroupFilter';
 import GroupFormDialog from './components/GroupFormDialog';
 import StudentFormDialog from './components/StudentFormDialog';
 import StudentsTable from './components/StudentsTable';
+import { t } from '../../../../i18n/t';
+import { plural } from '../../../../i18n/plurals';
 
 // Which dialog is open. One value, so two can never be open together.
 type DialogState =
@@ -62,7 +63,7 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<DialogState>(null);
   const [query, setQuery] = useState('');
-  // "My order" first: the teacher's own order, which they can drag to change.
+  // t('My order') first: the teacher's own order, which they can drag to change.
   const [sort, setSort] = useState<SortOrder>('custom');
   const [reorderError, setReorderError] = useState<string | null>(null);
   // Read by screen readers after adding a student ("Omar Adel added as 26-0042").
@@ -133,7 +134,7 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
     );
   }, [inFilter, query, sort, groups]);
 
-  // Dragging needs "My order" (the other sorts aren't the saved order) and no
+  // Dragging needs t('My order') (the other sorts aren't the saved order) and no
   // search (a filtered list has gaps). Rows move within their own group.
   const canReorder = sort === 'custom' && !query.trim();
 
@@ -144,8 +145,10 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
       console.error(error);
       setReorderError(
         error instanceof ApiError && error.code === 'ORDER_OUT_OF_DATE'
-          ? 'This group changed since the page loaded, so the new order wasn’t saved. Reload to see the latest list.'
-          : 'Couldn’t save the new order. Check your connection and try again.'
+          ? t(
+              'This group changed since the page loaded, so the new order wasn’t saved. Reload to see the latest list.'
+            )
+          : t('Couldn’t save the new order. Check your connection and try again.')
       );
     });
   };
@@ -156,8 +159,8 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
     <div className="flex flex-col gap-5">
       {/* Breadcrumb: back to all grades, and a quick switch to another one. */}
       <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 items-center gap-2 pl-1 text-sm"
+        aria-label={t('Breadcrumb')}
+        className="flex min-w-0 items-center gap-2 ps-1 text-sm"
       >
         <Link
           to="/teacher/students"
@@ -169,7 +172,7 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
           "
         >
           <ChevronRightIcon className="h-4 w-4 rotate-180" />
-          Students
+          {t('Students')}
         </Link>
         <span
           aria-hidden="true"
@@ -191,7 +194,7 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
 
       {status === 'error' && (
         <SectionError
-          title="We couldn’t load this grade"
+          title={t('We couldn’t load this grade')}
           error={page.loadError}
           onRetry={page.reload}
         />
@@ -199,15 +202,15 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
 
       {status === 'not-found' && (
         <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
-          <h1 className="text-lg font-bold text-ink">This grade doesn’t exist</h1>
+          <h1 className="text-lg font-bold text-ink">{t('This grade doesn’t exist')}</h1>
           <p className="max-w-sm text-sm text-ink-secondary">
-            It may have been deleted, or the link is wrong.
+            {t('It may have been deleted, or the link is wrong.')}
           </p>
           <Link
             to="/teacher/students"
             className="mt-3 flex h-11 items-center rounded-[10px] border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Back to your grades
+            {t('Back to your grades')}
           </Link>
         </section>
       )}
@@ -251,7 +254,7 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
                       setQuery(event.target.value);
                       setAnnouncement('');
                     }}
-                    placeholder="Filter by name or code"
+                    placeholder={t('Filter by name or code')}
                     aria-label={`Filter students in ${grade.name}`}
                     className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
                   />
@@ -262,20 +265,23 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
                   className="flex-1 text-[13px] text-ink-muted"
                 >
                   {announcement ||
-                    `Showing ${shown.length} of ${pluralize(inFilter.length, 'student')}`}
+                    t('Showing {shown} of {students}', {
+                      shown: shown.length,
+                      students: plural(inFilter.length, 'student'),
+                    })}
                 </p>
 
                 <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-secondary">
-                  Sort
+                  {t('Sort')}
                   <select
                     value={sort}
                     onChange={(event) => setSort(event.target.value as SortOrder)}
                     className="h-10 cursor-pointer rounded-[10px] border border-border bg-surface px-2.5 text-[13px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
-                    <option value="custom">My order</option>
-                    <option value="name">Name</option>
-                    <option value="newest">Newest first</option>
-                    <option value="code">Code</option>
+                    <option value="custom">{t('My order')}</option>
+                    <option value="name">{t('Name')}</option>
+                    <option value="newest">{t('Newest first')}</option>
+                    <option value="code">{t('Code')}</option>
                   </select>
                 </label>
 
@@ -291,12 +297,12 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
                     buttonClassName="h-10 rounded-[10px] border border-border bg-surface px-3 text-[13px] font-semibold text-ink-secondary hover:bg-surface-hover hover:text-ink"
                     items={[
                       {
-                        label: 'Rename group',
+                        label: t('Rename group'),
                         icon: <PencilIcon className="h-4 w-4 text-ink-secondary" />,
                         onSelect: () => setDialog({ type: 'rename-group', group: selectedGroup }),
                       },
                       {
-                        label: 'Delete group',
+                        label: t('Delete group'),
                         icon: <TrashIcon className="h-4 w-4" />,
                         tone: 'danger',
                         onSelect: () => setDialog({ type: 'delete-group', group: selectedGroup }),
@@ -309,22 +315,24 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
 
             {students.length === 0 ? (
               <EmptyMessage
-                title="No students in this grade yet"
-                text="Add your first student. You only need their name and a parent’s mobile number."
-                actionLabel="Add your first student"
+                title={t('No students in this grade yet')}
+                text={t(
+                  'Add your first student. You only need their name and a parent’s mobile number.'
+                )}
+                actionLabel={t('Add your first student')}
                 onAction={() => setDialog({ type: 'add-student' })}
               />
             ) : inFilter.length === 0 ? (
               <EmptyMessage
                 title={`No students in ${selectedGroup?.name ?? 'this group'} yet`}
-                text="Add a student here. Their attendance will be taken with this group."
-                actionLabel="Add student"
+                text={t('Add a student here. Their attendance will be taken with this group.')}
+                actionLabel={t('Add student')}
                 onAction={() => setDialog({ type: 'add-student' })}
               />
             ) : shown.length === 0 ? (
               <EmptyMessage
                 title={`No students match “${query.trim()}”`}
-                text="Check the spelling, or search by their code."
+                text={t('Check the spelling, or search by their code.')}
               />
             ) : (
               <>
@@ -339,7 +347,7 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
                       onClick={page.reload}
                       className="cursor-pointer rounded font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
                     >
-                      Reload
+                      {t('Reload')}
                     </button>
                   </div>
                 )}
@@ -365,7 +373,9 @@ function GradePageContent({ gradeId }: { gradeId: string }) {
           defaultGroupId={selectedGroup?.id ?? null}
           onSubmit={async (input) => {
             const student = await page.addStudent(input);
-            setAnnouncement(`${student.name} added as ${student.code}`);
+            setAnnouncement(
+              t('{name} added as {code}', { name: student.name, code: student.code })
+            );
           }}
           onClose={closeDialog}
         />
@@ -475,7 +485,7 @@ function GradePageSkeleton() {
       role="status"
       className="flex animate-pulse flex-col gap-5"
     >
-      <span className="sr-only">Loading grade</span>
+      <span className="sr-only">{t('Loading grade')}</span>
       <div className="h-[210px] rounded-2xl border border-border bg-surface" />
       <div className="h-[420px] rounded-2xl border border-border bg-surface" />
     </div>

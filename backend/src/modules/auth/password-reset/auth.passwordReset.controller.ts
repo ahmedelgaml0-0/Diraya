@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 
+import { emailLocaleFrom } from '../../../utils/emailLocale';
 import { clearAuthCookie } from '../auth.cookie';
 import {
   requestPasswordReset,
@@ -18,7 +19,7 @@ export function forgotPassword(req: Request, res: Response): void {
     message: 'If an account exists for this email, a reset link has been sent.',
   });
 
-  requestPasswordReset(email).catch((error) => {
+  requestPasswordReset(email, emailLocaleFrom(req.get('accept-language'))).catch((error) => {
     console.error('Password reset request failed:', error);
   });
 }
@@ -46,7 +47,7 @@ export async function resetPasswordController(
   try {
     const { token, password } = req.body;
 
-    await resetPassword(token, password);
+    await resetPassword(token, password, emailLocaleFrom(req.get('accept-language')));
 
     // Every session was just ended on the server, so drop this browser's
     // cookie too. The teacher signs in again with the new password.

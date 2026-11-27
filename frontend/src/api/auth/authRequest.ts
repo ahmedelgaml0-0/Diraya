@@ -1,3 +1,4 @@
+import { localeHeader, t } from '../../i18n/t';
 // One helper for the auth requests that send JSON and read JSON back.
 //
 // Every error thrown here carries a message written for users, so callers
@@ -23,7 +24,7 @@ export async function postJson<T = unknown>(
   signal?: AbortSignal
 ): Promise<ApiResponse<T>> {
   if (!apiUrl) {
-    throw new Error('The API URL is not configured.');
+    throw new Error(t('The API URL is not configured.'));
   }
 
   let response: Response;
@@ -35,6 +36,7 @@ export async function postJson<T = unknown>(
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
+        ...localeHeader(),
       },
       body: JSON.stringify(body),
       signal,
@@ -45,17 +47,17 @@ export async function postJson<T = unknown>(
       throw error;
     }
 
-    throw new Error(CONNECTION_ERROR, { cause: error });
+    throw new Error(t(CONNECTION_ERROR), { cause: error });
   }
 
   const data = await response.json().catch(() => null);
 
   if (response.status === 429) {
-    throw new Error(RATE_LIMIT_ERROR);
+    throw new Error(t(RATE_LIMIT_ERROR));
   }
 
   if (response.status >= 500) {
-    throw new Error(SERVER_ERROR);
+    throw new Error(t(SERVER_ERROR));
   }
 
   return { status: response.status, ok: response.ok, data };

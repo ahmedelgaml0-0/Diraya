@@ -4,6 +4,8 @@ import SearchIcon from '../../components/icons/SearchIcon';
 import CloseIcon from '../../components/icons/CloseIcon';
 
 import StudentSearch from './StudentSearch';
+import { t } from '../../i18n/t';
+import { dateFormat } from '../../i18n/format';
 
 interface TeacherNavbarProps {
   teacherName: string;
@@ -20,20 +22,20 @@ const cairoHour = new Intl.DateTimeFormat('en-GB', {
 const getGreeting = (date: Date) => {
   const hour = Number(cairoHour.format(date));
 
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return t('Good morning');
+  if (hour < 18) return t('Good afternoon');
+  return t('Good evening');
 };
 
 // "Monday, 5 October 2026"; phones get "Mon 5 Oct" so it fits.
-const longDate = new Intl.DateTimeFormat('en-GB', {
+const longDate = dateFormat({
   weekday: 'long',
   day: 'numeric',
   month: 'long',
   year: 'numeric',
   timeZone: 'Africa/Cairo',
 });
-const shortDate = new Intl.DateTimeFormat('en-GB', {
+const shortDate = dateFormat({
   weekday: 'short',
   day: 'numeric',
   month: 'short',
@@ -76,7 +78,7 @@ function TeacherNavbar({ teacherName, onOpenSidebar }: TeacherNavbarProps) {
         <button
           type="button"
           onClick={onOpenSidebar}
-          aria-label="Open menu"
+          aria-label={t('Open menu')}
           className={`
             flex h-11 w-11 shrink-0 items-center justify-center
             rounded-[10px] text-ink-secondary
@@ -88,11 +90,12 @@ function TeacherNavbar({ teacherName, onOpenSidebar }: TeacherNavbarProps) {
           <HamburgerIcon />
         </button>
 
-        {/* Left: greeting and date */}
+        {/* Start side: greeting and date */}
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="truncate text-base font-semibold leading-tight text-ink sm:text-lg">
-            {getGreeting(now)}
-            {firstName && `, ${firstName}`}
+            {firstName
+              ? t('{greeting}, {name}', { greeting: getGreeting(now), name: firstName })
+              : getGreeting(now)}
           </p>
           <time
             dateTime={now.toISOString()}
@@ -103,7 +106,7 @@ function TeacherNavbar({ teacherName, onOpenSidebar }: TeacherNavbarProps) {
           </time>
         </div>
 
-        {/* Right: student search, the one tool every page shares. Each
+        {/* End side: student search, the one tool every page shares. Each
             page's own actions live on the page, next to what they change. */}
         <div className="flex shrink-0 items-center">
           {/* Always visible from tablet width up. */}
@@ -113,7 +116,7 @@ function TeacherNavbar({ teacherName, onOpenSidebar }: TeacherNavbarProps) {
           <button
             type="button"
             onClick={() => setPhoneSearchOpen((open) => !open)}
-            aria-label={isPhoneSearchOpen ? 'Close search' : 'Search students'}
+            aria-label={isPhoneSearchOpen ? t('Close search') : t('Search students')}
             aria-expanded={isPhoneSearchOpen}
             className={`
               flex h-11 w-11 items-center justify-center

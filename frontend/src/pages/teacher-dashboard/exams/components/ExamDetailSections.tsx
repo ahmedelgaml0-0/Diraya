@@ -21,6 +21,8 @@ import {
   type ResultsSummary,
   type Tone,
 } from '../examHelpers';
+import { t, type MessageKey } from '../../../../i18n/t.ts';
+import { plural } from '../../../../i18n/plurals.ts';
 
 // The sections of one exam's page, top to bottom. Each one only displays
 // what it's given; the page works out the numbers and owns the state.
@@ -42,7 +44,7 @@ export function ExamHeader({
 
   return (
     <section
-      aria-label="Exam"
+      aria-label={t('Exam')}
       className={`${cardClasses} flex flex-wrap items-center gap-4 px-5 py-5 sm:px-6`}
     >
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
@@ -51,17 +53,20 @@ export function ExamHeader({
         {/* The facts that frame every number below: what it's out of and
             where the pass line is. */}
         <ul
-          aria-label="Exam details"
+          aria-label={t('Exam details')}
           className="flex flex-wrap gap-2 text-[13px] font-semibold"
         >
           <li className="rounded-full bg-primary-tint px-2.5 py-1 text-primary">
-            {KIND_LABEL[exam.kind]}
+            {t(KIND_LABEL[exam.kind])}
           </li>
           {[
-            `${exam.grade.name} · all groups`,
+            t('{grade} · all groups', { grade: exam.grade.name }),
             shortDay.format(asDate(exam.heldOn)),
-            `Out of ${exam.maxMark}`,
-            `Pass mark ${formatMark(exam.passMark)} (${passPercent}%)`,
+            t('Out of {max}', { max: exam.maxMark }),
+            t('Pass mark {mark} ({percent}%)', {
+              mark: formatMark(exam.passMark),
+              percent: passPercent,
+            }),
           ].map((fact) => (
             <li
               key={fact}
@@ -80,15 +85,15 @@ export function ExamHeader({
           className={`${secondaryButtonClasses} flex items-center gap-2`}
         >
           <PencilIcon className="h-4 w-4" />
-          Edit
+          {t('Edit')}
         </button>
         <OptionsMenu
-          label={`More options for ${exam.title}`}
+          label={t('More options for {name}', { name: exam.title })}
           trigger={<MoreHorizontalIcon className="h-5 w-5" />}
           buttonClassName="h-11 w-11 rounded-[10px] border border-border bg-surface text-ink-secondary hover:bg-surface-hover hover:text-ink"
           items={[
             {
-              label: 'Delete exam',
+              label: t('Delete exam'),
               icon: <TrashIcon className="h-4 w-4" />,
               tone: 'danger',
               onSelect: onDelete,
@@ -131,50 +136,57 @@ export function SummaryTiles({ exam, summary }: { exam: Exam; summary: ResultsSu
 
   return (
     <section
-      aria-label="Results at a glance"
+      aria-label={t('Results at a glance')}
       // Two across on phones (four tall cards would push the results far
       // down), four across from laptop width.
       className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4"
     >
       <Tile
-        label="Average"
+        label={t('Average')}
         value={averagePercent === null ? '—' : `${averagePercent}%`}
         valueClassName={
           averagePercent === null ? 'text-ink-muted' : TONE_TEXT[toneOf(averagePercent)]
         }
       >
         {averageScore === null || highest === null || lowest === null
-          ? 'No marks yet'
-          : `${formatMark(averageScore)} of ${exam.maxMark} · highest ${formatMark(highest)}, lowest ${formatMark(lowest)}`}
+          ? t('No marks yet')
+          : t('{score} of {max} · highest {highest}, lowest {lowest}', {
+              score: formatMark(averageScore),
+              max: exam.maxMark,
+              highest: formatMark(highest),
+              lowest: formatMark(lowest),
+            })}
       </Tile>
 
       <Tile
-        label="Sat the exam"
+        label={t('Sat the exam')}
         value={String(summary.sat)}
       >
-        {summary.absent} absent
+        {t('{count} absent', { count: summary.absent })}
         {summary.notEntered > 0 && (
           <>
             {' · '}
-            <span className="font-semibold text-warning">{summary.notEntered} not entered yet</span>
+            <span className="font-semibold text-warning">
+              {t('{count} not entered yet', { count: summary.notEntered })}
+            </span>
           </>
         )}
       </Tile>
 
       <Tile
-        label="Failed"
+        label={t('Failed')}
         value={String(summary.failed)}
         valueClassName={summary.failed > 0 ? 'text-danger' : 'text-ink'}
       >
-        below {formatMark(exam.passMark)} of {exam.maxMark}
+        {t('below {mark} of {max}', { mark: formatMark(exam.passMark), max: exam.maxMark })}
       </Tile>
 
       <Tile
-        label="Full marks"
+        label={t('Full marks')}
         value={String(summary.fullMarks)}
         valueClassName={summary.fullMarks > 0 ? 'text-success' : 'text-ink'}
       >
-        scored {exam.maxMark} of {exam.maxMark}
+        {t('scored {max} of {max}', { max: exam.maxMark })}
       </Tile>
     </section>
   );
@@ -202,10 +214,8 @@ export function MarkSpread({
         id="spread-title"
         className="text-base font-bold text-ink"
       >
-        How the marks spread{' '}
-        <span className="text-[13px] font-medium text-ink-muted">
-          · {sat} {sat === 1 ? 'student' : 'students'}
-        </span>
+        {t('How the marks spread')}{' '}
+        <span className="text-[13px] font-medium text-ink-muted">· {plural(sat, 'student')}</span>
       </h2>
 
       {/* A list, so screen readers hear "0–49%: 2" for each band. */}
@@ -225,7 +235,7 @@ export function MarkSpread({
                 style={{ width: `${(band.count / biggest) * 100}%` }}
               />
             </span>
-            <span className="text-right text-sm font-bold tabular-nums text-ink">
+            <span className="text-end text-sm font-bold tabular-nums text-ink">
               <span className="sr-only">: </span>
               {band.count}
             </span>
@@ -252,7 +262,7 @@ export function GroupBreakdown({
         id="groups-title"
         className="mb-2 text-base font-bold text-ink"
       >
-        By group
+        {t('By group')}
       </h2>
 
       <ul>
@@ -264,8 +274,9 @@ export function GroupBreakdown({
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-[15px] font-semibold text-ink">{name}</span>
               <span className="text-xs text-ink-muted">
-                {summary.sat} sat · {summary.failed} failed
-                {summary.notEntered > 0 && ` · ${summary.notEntered} not entered`}
+                {t('{sat} sat · {failed} failed', { sat: summary.sat, failed: summary.failed })}
+                {summary.notEntered > 0 &&
+                  ` · ${t('{count} not entered', { count: summary.notEntered })}`}
               </span>
             </span>
             <span
@@ -275,7 +286,7 @@ export function GroupBreakdown({
                   : TONE_TEXT[toneOf(summary.averagePercent)]
               }`}
             >
-              <span className="sr-only">Average: </span>
+              <span className="sr-only">{t('Average: ')}</span>
               {summary.averagePercent === null ? '—' : `${summary.averagePercent}%`}
             </span>
           </li>
@@ -306,13 +317,22 @@ export function NoResultsYet({
     <section className={`${cardClasses} flex flex-col items-center gap-2 px-6 py-12 text-center`}>
       <h2 className="text-lg font-bold text-ink">
         {isUpcoming
-          ? `${daysToGo === 1 ? 'Tomorrow' : `In ${daysToGo} days`}, ${shortDay.format(asDate(exam.heldOn))}`
-          : 'No marks entered yet'}
+          ? t('{when}, {day}', {
+              when:
+                daysToGo === 1 ? t('Tomorrow') : t('In {days}', { days: plural(daysToGo, 'day') }),
+              day: shortDay.format(asDate(exam.heldOn)),
+            })
+          : t('No marks entered yet')}
       </h2>
       <p className="max-w-sm text-sm text-ink-secondary">
         {isUpcoming
-          ? `${studentCount} ${studentCount === 1 ? 'student' : 'students'} in ${exam.grade.name} will sit it. You can enter marks from the exam day.`
-          : `Enter marks group by group. The average, the spread and who failed show up here as you go.`}
+          ? t('{students} in {grade} will sit it. You can enter marks from the exam day.', {
+              students: plural(studentCount, 'student'),
+              grade: exam.grade.name,
+            })
+          : t(
+              'Enter marks group by group. The average, the spread and who failed show up here as you go.'
+            )}
       </p>
       {!isUpcoming && <EnterMarksLink to={enterMarksTo} />}
     </section>
@@ -332,7 +352,7 @@ export function EnterMarksLink({ to }: { to: string }) {
       "
     >
       <PencilIcon className="h-4 w-4" />
-      Enter marks
+      {t('Enter marks')}
     </Link>
   );
 }
@@ -341,7 +361,7 @@ export function EnterMarksLink({ to }: { to: string }) {
 
 export type ResultsSort = 'lowest' | 'highest' | 'name';
 
-const SORT_LABEL: Record<ResultsSort, string> = {
+const SORT_LABEL: Record<ResultsSort, MessageKey> = {
   lowest: 'Lowest first',
   highest: 'Highest first',
   name: 'Name',
@@ -352,12 +372,12 @@ const COLUMNS = 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(150px,1.4fr)_1
 // One badge per row at most: the thing worth noticing about that student.
 function badgeFor(exam: Exam, row: ExamResultRow) {
   if (row.status === 'not-entered')
-    return { label: 'Not entered', classes: 'bg-warning-tint text-warning' };
-  if (row.status === 'absent') return { label: 'Absent', classes: 'bg-page text-ink-secondary' };
+    return { label: t('Not entered'), classes: 'bg-warning-tint text-warning' };
+  if (row.status === 'absent') return { label: t('Absent'), classes: 'bg-page text-ink-secondary' };
   if (row.score === exam.maxMark)
-    return { label: 'Full marks', classes: 'bg-success-tint text-success' };
+    return { label: t('Full marks'), classes: 'bg-success-tint text-success' };
   if (row.score !== null && row.score < exam.passMark)
-    return { label: 'Failed', classes: 'bg-danger-tint text-danger' };
+    return { label: t('Failed'), classes: 'bg-danger-tint text-danger' };
   return null;
 }
 
@@ -365,7 +385,7 @@ function MarkCell({ exam, row }: { exam: Exam; row: ExamResultRow }) {
   if (row.status !== 'scored' || row.score === null) {
     return (
       <span className="text-sm text-ink-muted">
-        {row.status === 'absent' ? 'Absent' : <span aria-label="no mark yet">—</span>}
+        {row.status === 'absent' ? t('Absent') : <span aria-label={t('no mark yet')}>—</span>}
       </span>
     );
   }
@@ -430,19 +450,19 @@ export function ResultsList({
       <div className="flex flex-wrap items-center gap-3 border-b border-border-strong px-4 py-4 sm:px-5">
         <h2
           id="results-title"
-          className="mr-auto text-base font-bold text-ink"
+          className="me-auto text-base font-bold text-ink"
         >
-          Results
+          {t('Results')}
         </h2>
 
         {/* Only worth a filter with more than one group. */}
         {groups.length > 1 && (
           <div
             role="group"
-            aria-label="Show results by group"
+            aria-label={t('Show results by group')}
             className="flex max-w-full gap-1.5 overflow-x-auto"
           >
-            {[{ id: null, name: 'All' }, ...groups].map((group) => (
+            {[{ id: null, name: t('All') }, ...groups].map((group) => (
               <button
                 key={group.id ?? 'all'}
                 type="button"
@@ -457,7 +477,7 @@ export function ResultsList({
         )}
 
         <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-secondary">
-          Sort
+          {t('Sort')}
           <select
             value={sort}
             onChange={(event) => onSortChange(event.target.value as ResultsSort)}
@@ -468,7 +488,7 @@ export function ResultsList({
                 key={option}
                 value={option}
               >
-                {SORT_LABEL[option]}
+                {t(SORT_LABEL[option])}
               </option>
             ))}
           </select>
@@ -479,7 +499,7 @@ export function ResultsList({
 
       {rows.length === 0 ? (
         <p className="px-5 py-10 text-center text-sm text-ink-secondary">
-          No students in this group sat this exam.
+          {t('No students in this group sat this exam.')}
         </p>
       ) : (
         <>
@@ -487,16 +507,16 @@ export function ResultsList({
             aria-hidden="true"
             className={`hidden items-center gap-4 border-b border-border-strong bg-page px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-muted md:grid ${COLUMNS}`}
           >
-            <span>Student</span>
-            <span>Group</span>
-            <span>Mark</span>
+            <span>{t('Student')}</span>
+            <span>{t('Group')}</span>
+            <span>{t('Mark')}</span>
             <span />
             <span />
           </div>
 
           {/* Each row opens the student's Marks tab: from "who failed?" to
               "how is this student doing overall?" in one click. */}
-          <ul aria-label="Results">
+          <ul aria-label={t('Results')}>
             {rows.map((row) => {
               const badge = badgeFor(exam, row);
 
@@ -539,12 +559,12 @@ export function ResultsList({
                     </span>
 
                     <span className="hidden truncate text-sm text-ink-secondary md:block">
-                      <span className="sr-only">Group: </span>
+                      <span className="sr-only">{t('Group: ')}</span>
                       {row.group.name}
                     </span>
 
                     <span className="hidden md:block">
-                      <span className="sr-only">Mark: </span>
+                      <span className="sr-only">{t('Mark: ')}</span>
                       <MarkCell
                         exam={exam}
                         row={row}

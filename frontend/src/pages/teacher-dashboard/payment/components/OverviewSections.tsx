@@ -10,6 +10,9 @@ import {
   toneOf,
   type IsoMonth,
 } from '../paymentsHelpers';
+import { t, type MessageKey } from '../../../../i18n/t.ts';
+import { plural } from '../../../../i18n/plurals.ts';
+import { dateFormat } from '../../../../i18n/format.ts';
 
 // The sections of the payments overview (All grades). Each only displays what it's
 // given; the page owns the data, the month and the filter.
@@ -47,13 +50,13 @@ function CollectedCard({
         id="collected-title"
         className={`${cardLabel} self-start`}
       >
-        Collected in {monthName(month)}
+        {t('Collected in {month}', { month: monthName(month) })}
       </h2>
 
       <div className="relative h-[156px] w-[156px]">
         <svg
           role="img"
-          aria-label={`${percent}% of the expected amount collected`}
+          aria-label={t('{percent}% of the expected amount collected', { percent })}
           viewBox="0 0 120 120"
           className="h-full w-full -rotate-90"
         >
@@ -85,17 +88,17 @@ function CollectedCard({
           <span className="text-[30px] font-bold tracking-tight text-ink tabular-nums">
             {percent}%
           </span>
-          <span className="text-xs text-ink-muted">collected</span>
+          <span className="text-xs text-ink-muted">{t('collected')}</span>
         </span>
       </div>
 
       <dl className="flex w-full justify-between gap-4 text-[13px] text-ink-muted">
         <div className="flex flex-col gap-0.5">
-          <dt>Collected</dt>
+          <dt>{t('Collected')}</dt>
           <dd className="text-base font-bold text-ink tabular-nums">{formatMoney(collected)}</dd>
         </div>
-        <div className="flex flex-col gap-0.5 text-right">
-          <dt>Expected</dt>
+        <div className="flex flex-col gap-0.5 text-end">
+          <dt>{t('Expected')}</dt>
           <dd className="text-base font-semibold text-ink-secondary tabular-nums">
             {formatMoney(expected)}
           </dd>
@@ -118,7 +121,7 @@ function OwedCard({ owed, unpaid, partly }: { owed: number; unpaid: number; part
         id="owed-title"
         className={cardLabel}
       >
-        Still owed this month
+        {t('Still owed this month')}
       </h2>
       <span className="text-[26px] font-bold tracking-tight text-ink tabular-nums">
         {formatMoney(owed)}
@@ -130,7 +133,9 @@ function OwedCard({ owed, unpaid, partly }: { owed: number; unpaid: number; part
             className="h-2 w-2 rounded-full bg-danger/80"
           />
         )}
-        {owed > 0 ? `${unpaid} unpaid · ${partly} partly paid` : 'Everyone is paid up'}
+        {owed > 0
+          ? t('{unpaid} unpaid · {partly} partly paid', { unpaid, partly })
+          : t('Everyone is paid up')}
       </span>
     </section>
   );
@@ -138,12 +143,16 @@ function OwedCard({ owed, unpaid, partly }: { owed: number; unpaid: number; part
 
 /* -------------------------------- Students ------------------------------- */
 
-const STATUS_ROWS = [
+const STATUS_ROWS: readonly {
+  key: 'paid' | 'partly' | 'unpaid' | 'skipped';
+  label: MessageKey;
+  dot: string;
+}[] = [
   { key: 'paid', label: 'Paid', dot: 'bg-success/80' },
   { key: 'partly', label: 'Partly paid', dot: 'bg-warning/70' },
   { key: 'unpaid', label: 'Unpaid', dot: 'bg-danger/80' },
   { key: 'skipped', label: 'Skipped this month', dot: 'bg-ink-muted/40' },
-] as const;
+];
 
 // Four parts of a whole: a thin bar for the shape, a list for the numbers.
 // (A four-slice donut is hard to compare; a bar plus a legend isn't.)
@@ -159,7 +168,7 @@ function StudentsCard({ counts }: { counts: PaymentsOverview['totals']['students
         id="students-title"
         className={cardLabel}
       >
-        {total} {total === 1 ? 'student' : 'students'}
+        {plural(total, 'student')}
       </h2>
 
       {total > 0 && (
@@ -189,7 +198,7 @@ function StudentsCard({ counts }: { counts: PaymentsOverview['totals']['students
               aria-hidden="true"
               className={`h-2 w-2 rounded-full ${dot}`}
             />
-            <span className="flex-1 text-ink-secondary">{label}</span>
+            <span className="flex-1 text-ink-secondary">{t(label)}</span>
             <span className="font-bold text-ink tabular-nums">{counts[key]}</span>
           </li>
         ))}
@@ -203,7 +212,7 @@ export function AtAGlance({ overview }: { overview: PaymentsOverview }) {
 
   return (
     <aside
-      aria-label="This month at a glance"
+      aria-label={t('This month at a glance')}
       // A row of cards on tablets (they're short), a column beside the
       // lists from laptop width.
       className="grid gap-3.5 sm:grid-cols-2 lg:flex lg:w-[320px] lg:shrink-0 lg:flex-col"
@@ -244,11 +253,13 @@ export function EarlierOwedBanner({
       "
     >
       <span className="min-w-[200px] flex-1 text-sm">
-        <strong>Owed from earlier months</strong> · {earlier.students}{' '}
-        {earlier.students === 1 ? 'student still owes' : 'students still owe'}{' '}
-        {formatMoney(earlier.amount)}
+        <strong>{t('Owed from earlier months')}</strong> ·{' '}
+        {t('{students} still owe {amount}', {
+          students: plural(earlier.students, 'student'),
+          amount: formatMoney(earlier.amount),
+        })}
       </span>
-      <span className="text-sm font-bold">See who →</span>
+      <span className="text-sm font-bold">{t('See who →')}</span>
     </Link>
   );
 }
@@ -268,13 +279,13 @@ function SectionTitle({ id, children }: { id: string; children: string }) {
 
 /* --------------------------------- Latest -------------------------------- */
 
-const METHOD_LABEL: Record<PaymentMethod, string> = {
+const METHOD_LABEL: Record<PaymentMethod, MessageKey> = {
   cash: 'Cash',
   instapay: 'InstaPay',
   'vodafone-cash': 'Vodafone Cash',
 };
 
-const shortDay = new Intl.DateTimeFormat('en-GB', {
+const shortDay = dateFormat({
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
@@ -287,13 +298,13 @@ export function LatestPayments({ payments }: { payments: PaymentsOverview['lates
       aria-labelledby="latest-title"
       className="flex flex-col gap-3"
     >
-      <SectionTitle id="latest-title">Latest payments</SectionTitle>
+      <SectionTitle id="latest-title">{t('Latest payments')}</SectionTitle>
 
       {payments.length === 0 ? (
-        <p className="text-sm text-ink-secondary">Nothing recorded this month yet.</p>
+        <p className="text-sm text-ink-secondary">{t('Nothing recorded this month yet.')}</p>
       ) : (
         <ul
-          aria-label="Latest payments"
+          aria-label={t('Latest payments')}
           className="overflow-hidden rounded-2xl border border-border bg-surface"
         >
           {payments.map((payment) => (
@@ -315,15 +326,16 @@ export function LatestPayments({ payments }: { payments: PaymentsOverview['lates
                 <span className="truncate text-xs text-ink-muted">
                   {/* Phones: date and method fold into this line. */}
                   <span className="sm:hidden">
-                    {formatDay(payment.paidOn)} · {METHOD_LABEL[payment.method]} ·{' '}
+                    {formatDay(payment.paidOn)} · {t(METHOD_LABEL[payment.method])} ·{' '}
                   </span>
-                  {payment.grade.name} · for {payment.months.map(monthName).join(' + ')}
+                  {payment.grade.name} ·{' '}
+                  {t('for {months}', { months: payment.months.map(monthName).join(' + ') })}
                 </span>
               </span>
               <span className="hidden shrink-0 rounded-full bg-page px-2.5 py-0.5 text-xs font-semibold text-ink-secondary sm:inline-flex">
-                {METHOD_LABEL[payment.method]}
+                {t(METHOD_LABEL[payment.method])}
               </span>
-              <span className="shrink-0 text-right text-[15px] font-bold text-ink tabular-nums sm:w-24">
+              <span className="shrink-0 text-end text-[15px] font-bold text-ink tabular-nums sm:w-24">
                 {formatMoney(payment.amount)}
               </span>
             </li>

@@ -9,6 +9,7 @@ import {
   type SheetStudent,
 } from '../../api/attendance/attendance';
 import type { AttendanceStatus } from '../../api/students/profile';
+import { t } from '../../i18n/t.ts';
 
 export type SheetState =
   | { status: 'loading' }
@@ -247,7 +248,7 @@ export function useAttendanceSheet(groupId: string | null, date: IsoDay) {
     } catch (error) {
       console.error(error);
       // The edits stay on screen, so nothing is lost: fix and Save again.
-      setSaveError(error instanceof Error ? error.message : 'Couldn’t save. Please try again.');
+      setSaveError(error instanceof Error ? error.message : t('Couldn’t save. Please try again.'));
     } finally {
       setIsSaving(false);
     }

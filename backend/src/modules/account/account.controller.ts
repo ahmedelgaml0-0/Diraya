@@ -1,5 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 
+import { emailLocaleFrom } from '../../utils/emailLocale';
+
 import { changePassword, getAccount, updateProfile } from './account.service';
 
 // req.user is always set here: these routes sit behind `authenticate`
@@ -34,7 +36,12 @@ export async function patchProfile(req: Request, res: Response, next: NextFuncti
 // POST /teacher/account/password
 export async function postPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    await changePassword(req.user!.userId, req.user!.sessionId, req.body);
+    await changePassword(
+      req.user!.userId,
+      req.user!.sessionId,
+      req.body,
+      emailLocaleFrom(req.get('accept-language'))
+    );
 
     res.status(204).end();
   } catch (error) {

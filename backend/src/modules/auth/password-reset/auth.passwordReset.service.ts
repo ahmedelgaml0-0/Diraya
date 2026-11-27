@@ -1,5 +1,6 @@
 import { getFrontendOrigin } from '../../../config/frontendOrigin';
 import { sendEmail } from '../../../utils/email';
+import type { EmailLocale } from '../../../utils/emailLocale';
 
 import { AuthErrors } from '../auth.errors';
 import { findTeacherByEmail } from '../auth.repository';
@@ -28,7 +29,10 @@ const RESET_PAGE_PATH = '/teacher/reset-password';
 //
 // It returns nothing and never throws for "no such account": the caller must
 // not be able to tell whether the email is registered.
-export async function requestPasswordReset(email: string): Promise<void> {
+export async function requestPasswordReset(
+  email: string,
+  locale: EmailLocale = 'en'
+): Promise<void> {
   const teacher = await findTeacherByEmail(email);
 
   if (!teacher) return;
@@ -56,6 +60,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
       fullName: teacher.full_name,
       resetLink,
       expiresInMinutes: RESET_POLICY.tokenLifetimeMinutes,
+      locale,
     }),
   });
 }
@@ -67,7 +72,11 @@ export async function isPasswordResetTokenValid(token: string): Promise<boolean>
 }
 
 // Step 3: the teacher submits a new password.
-export async function resetPassword(token: string, newPassword: string): Promise<void> {
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+  locale: EmailLocale = 'en'
+): Promise<void> {
   const tokenHash = hashOneTimeToken(token);
 
   // Cheap check first, so a wrong link does not cost a slow password hash.
@@ -89,7 +98,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
   try {
     await sendEmail({
       to: teacher.email,
-      ...buildPasswordChangedEmail({ fullName: teacher.full_name }),
+      ...buildPasswordChangedEmail({ fullName: teacher.full_name, locale }),
     });
   } catch (error) {
     console.error('Could not send the password-changed email:', error);

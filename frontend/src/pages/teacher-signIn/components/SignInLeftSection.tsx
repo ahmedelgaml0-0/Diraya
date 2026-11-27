@@ -14,6 +14,7 @@ import { waitForMinimumLoading } from '../../../utils/minimumDelay.ts';
 
 import AuthTextField from './AuthTextField.tsx';
 import SignInAlternatives from './SignInAlternatives.tsx';
+import { t } from '../../../i18n/t';
 
 /* -------------------------------------------------------------------------- */
 /* Types and constants                                                        */
@@ -47,7 +48,7 @@ const validateFields = (email: string, password: string): FieldErrors => {
   if (emailProblem) errors.email = emailProblem;
 
   if (!password) {
-    errors.password = 'Password is required';
+    errors.password = t('Password is required');
   }
 
   return errors;
@@ -173,11 +174,11 @@ function SignInLeftSection({
       console.error(error);
 
       // Wait before showing the error so it never appears while the button
-      // still says "Signing in...".
+      // still says t('Signing in...').
       await waitForMinimumLoading(startedAt);
 
       setLoginError(
-        error instanceof AuthError ? error.message : 'Something went wrong. Please try again.'
+        error instanceof AuthError ? error.message : t('Something went wrong. Please try again.')
       );
 
       // Right password, unconfirmed email: remember the address so the error
@@ -207,7 +208,7 @@ function SignInLeftSection({
       setUnverifiedEmail(null);
       setResendStatus('idle');
       setLoginError(
-        error instanceof Error ? error.message : 'Could not send the email. Please try again.'
+        error instanceof Error ? error.message : t('Could not send the email. Please try again.')
       );
     }
   };
@@ -275,7 +276,7 @@ function SignInLeftSection({
 
   return (
     <section
-      aria-label="Sign in"
+      aria-label={t('Sign in')}
       className={`
         w-full max-w-[500px]
         flex-col items-center
@@ -298,7 +299,7 @@ function SignInLeftSection({
         lg:bg-surface
         lg:rounded-3xl
         lg:shadow-lg
-        lg:ml-4
+        lg:ms-4
         lg:justify-start
 
         xl:w-[36%]
@@ -371,16 +372,16 @@ function SignInLeftSection({
               lg:mt-0
               lg:text-4xl
               short:text-[32px]
-              lg:text-left
+              lg:text-start
             "
           >
-            {hasVisited ? 'Welcome back!' : 'Welcome to Diraya!'}
+            {hasVisited ? t('Welcome back!') : t('Welcome to Diraya!')}
           </h1>
 
-          <p className="mt-2 text-sm font-medium text-center text-ink-muted lg:text-[15px] lg:text-left">
+          <p className="mt-2 text-sm font-medium text-center text-ink-muted lg:text-[15px] lg:text-start">
             {hasVisited
-              ? 'Sign in to continue to your account'
-              : 'Sign in to your account, or create one to get started.'}
+              ? t('Sign in to continue to your account')
+              : t('Sign in to your account, or create one to get started.')}
           </p>
         </div>
 
@@ -438,7 +439,7 @@ function SignInLeftSection({
               {unverifiedEmail &&
                 (resendStatus === 'sent' ? (
                   <span className="block mt-1 font-semibold">
-                    A new link is on its way to {unverifiedEmail}.
+                    {t('A new link is on its way to {email}.', { email: unverifiedEmail })}
                   </span>
                 ) : (
                   <button
@@ -463,7 +464,7 @@ function SignInLeftSection({
                       disabled:opacity-60
                     "
                   >
-                    {resendStatus === 'sending' ? 'Sending...' : 'Send the confirmation email again'}
+                    {resendStatus === 'sending' ? t('Sending...') : t('Send the confirmation email again')}
                   </button>
                 ))}
             </div>
@@ -489,7 +490,7 @@ function SignInLeftSection({
         >
           <AuthTextField
             id="email-address"
-            label="Email address"
+            label={t('Email address')}
             icon={MailIcon}
             type="email"
             name="email"
@@ -505,12 +506,12 @@ function SignInLeftSection({
           <AuthTextField
             className="mt-5 lg:mt-7 tall:mt-9 short:mt-5"
             id="password"
-            label="Password"
+            label={t('Password')}
             icon={LockIcon}
             type="password"
             name="password"
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder={t('Enter your password')}
             value={password}
             error={fieldErrors.password}
             disabled={isBusy}
@@ -530,7 +531,7 @@ function SignInLeftSection({
                   disabled={isBusy}
                   className="
                     w-4 h-4
-                    mr-2
+                    me-2
                     accent-primary-solid
                     cursor-pointer
                     disabled:cursor-not-allowed
@@ -541,7 +542,7 @@ function SignInLeftSection({
                   htmlFor="remember-me"
                   className="font-medium text-ink cursor-pointer"
                 >
-                  Remember me
+                  {t('Remember me')}
                 </label>
               </div>
 
@@ -573,7 +574,7 @@ function SignInLeftSection({
                   disabled:no-underline
                 "
               >
-                Forgot password?
+                {t('Forgot password?')}
               </button>
             </div>
 
@@ -618,10 +619,10 @@ function SignInLeftSection({
               {isSubmitting ? (
                 <>
                   <PencilLoader />
-                  <span aria-live="polite">Signing in...</span>
+                  <span aria-live="polite">{t('Signing in...')}</span>
                 </>
               ) : (
-                'Sign in'
+                t('Sign in')
               )}
             </button>
           </div>
@@ -633,8 +634,8 @@ function SignInLeftSection({
           isDemoLoading={isDemoLoading}
           isGoogleSubmitting={isGoogleSubmitting}
           demoError={demoError}
-          switchPrompt="Don't have an account?"
-          switchLabel="Sign up"
+          switchPrompt={t("Don't have an account?")}
+          switchLabel={t('Sign up')}
           onSwitch={onSignUp}
           delaySwitch
           onTryDemo={handleTryDemo}

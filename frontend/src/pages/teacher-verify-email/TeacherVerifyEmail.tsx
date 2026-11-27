@@ -6,6 +6,7 @@ import AuthPageShell from '../../components/AuthPageShell.tsx';
 import { primaryButtonClasses } from '../../components/authPageClasses.ts';
 import { useAuth } from '../../context/AuthContext';
 import { verifyEmail, InvalidVerificationLinkError } from '../../api/auth/emailVerification.ts';
+import { t } from '../../i18n/t';
 
 // What the page is showing:
 //   verifying -> sending the link's token to the server
@@ -66,7 +67,7 @@ function TeacherVerifyEmail() {
           className="flex flex-col items-center gap-4 py-10"
         >
           <div className="w-10 h-10 rounded-full border-4 border-border border-t-[#3431E4] animate-spin" />
-          <p className="text-sm font-medium text-ink-muted">Confirming your email...</p>
+          <p className="text-sm font-medium text-ink-muted">{t('Confirming your email...')}</p>
         </div>
       </AuthPageShell>
     );
@@ -89,13 +90,15 @@ function TeacherVerifyEmail() {
       </span>
 
       <h1 className="mt-4 text-2xl font-bold leading-tight text-ink">
-        {isInvalid ? 'This link no longer works' : "We couldn't confirm your email"}
+        {isInvalid ? t('This link no longer works') : t("We couldn't confirm your email")}
       </h1>
 
       <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
         {isInvalid
-          ? 'Confirmation links work once and expire after 24 hours. If you already confirmed your email, you can just sign in. If not, sign in with your email and password and we will offer to send a new link.'
-          : 'The server could not be reached. Check your connection and try again.'}
+          ? t(
+              'Confirmation links work once and expire after 24 hours. If you already confirmed your email, you can just sign in. If not, sign in with your email and password and we will offer to send a new link.'
+            )
+          : t('The server could not be reached. Check your connection and try again.')}
       </p>
 
       {isInvalid ? (
@@ -103,7 +106,7 @@ function TeacherVerifyEmail() {
           to={user ? HOME_PATH : SIGN_IN_PATH}
           className={`${primaryButtonClasses} mt-6`}
         >
-          {user ? 'Go to your dashboard' : 'Go to sign in'}
+          {user ? t('Go to your dashboard') : t('Go to sign in')}
         </Link>
       ) : (
         <button
@@ -111,7 +114,7 @@ function TeacherVerifyEmail() {
           onClick={() => window.location.reload()}
           className={`${primaryButtonClasses} mt-6`}
         >
-          Try again
+          {t('Try again')}
         </button>
       )}
     </AuthPageShell>

@@ -2,7 +2,6 @@ import { Link, useOutletContext } from 'react-router-dom';
 
 import PlusIcon from '../../../../../components/icons/PlusIcon';
 import { primaryButtonClasses } from '../../../../../components/formStyles';
-import { pluralize } from '../../../../../utils/formatSession';
 
 import AttendanceStrip, { AttendanceLegend } from '../components/AttendanceStrip';
 import EmptyHint from '../components/EmptyHint';
@@ -12,6 +11,8 @@ import PaymentList from '../components/PaymentList';
 import SectionCard from '../components/SectionCard';
 import { formatLongDate, formatMoney } from '../profileFormat';
 import type { ProfileOutletContext } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
+import { plural } from '../../../../../i18n/plurals';
 
 // How much of each list the overview shows. The tabs show everything.
 const RECENT_SESSIONS = 12;
@@ -37,10 +38,10 @@ function OverviewTab() {
     <div className="flex flex-wrap items-start gap-5">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
         <SectionCard
-          title="Attendance"
+          title={t('Attendance')}
           subtitle={
             recentSessions.length > 0
-              ? `last ${pluralize(recentSessions.length, 'session')}`
+              ? t('last {sessions}', { sessions: plural(recentSessions.length, 'session') })
               : undefined
           }
           action={
@@ -49,14 +50,14 @@ function OverviewTab() {
                 to="attendance"
                 className={seeAllClasses}
               >
-                Full history
+                {t('Full history')}
               </Link>
             )
           }
         >
           {recentSessions.length === 0 ? (
             <EmptyHint>
-              Sessions appear here once you take attendance for this student’s group.
+              {t('Sessions appear here once you take attendance for this student’s group.')}
             </EmptyHint>
           ) : (
             <>
@@ -65,10 +66,10 @@ function OverviewTab() {
               {recentAbsences.length > 0 && (
                 <p className="rounded-[10px] bg-danger-tint px-3.5 py-2.5 text-sm text-ink-secondary">
                   <strong className="text-danger">
-                    {pluralize(recentAbsences.length, 'absence')}
+                    {plural(recentAbsences.length, 'absence')}
                   </strong>
                   {' · '}
-                  {recentAbsences.map((record) => formatLongDate(record.heldAt)).join(', ')}
+                  {recentAbsences.map((record) => formatLongDate(record.heldAt)).join(t(', '))}
                 </p>
               )}
             </>
@@ -76,7 +77,7 @@ function OverviewTab() {
         </SectionCard>
 
         <SectionCard
-          title="Exams & marks"
+          title={t('Exams & marks')}
           subtitle={average !== null ? `average ${average}%` : undefined}
           action={
             exams.length > 0 && (
@@ -84,14 +85,14 @@ function OverviewTab() {
                 to="marks"
                 className={seeAllClasses}
               >
-                All exams
+                {t('All exams')}
               </Link>
             )
           }
         >
           {exams.length === 0 ? (
             <EmptyHint>
-              Marks appear here once you record this student’s first exam or quiz.
+              {t('Marks appear here once you record this student’s first exam or quiz.')}
             </EmptyHint>
           ) : (
             <ExamList exams={exams.slice(0, RECENT_EXAMS)} />
@@ -101,9 +102,11 @@ function OverviewTab() {
 
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
         <SectionCard
-          title="Payments"
+          title={t('Payments')}
           subtitle={
-            profile.monthlyFee !== null ? `${formatMoney(profile.monthlyFee)} / month` : undefined
+            profile.monthlyFee !== null
+              ? t('{amount} / month', { amount: formatMoney(profile.monthlyFee) })
+              : undefined
           }
           action={
             payments.length > RECENT_MONTHS && (
@@ -111,13 +114,13 @@ function OverviewTab() {
                 to="payments"
                 className={seeAllClasses}
               >
-                All months
+                {t('All months')}
               </Link>
             )
           }
         >
           {payments.length === 0 ? (
-            <EmptyHint>No payments recorded yet.</EmptyHint>
+            <EmptyHint>{t('No payments recorded yet.')}</EmptyHint>
           ) : (
             <PaymentList payments={payments.slice(0, RECENT_MONTHS)} />
           )}
@@ -127,19 +130,19 @@ function OverviewTab() {
             className={`${primaryButtonClasses} flex items-center justify-center gap-2`}
           >
             <PlusIcon className="h-[18px] w-[18px]" />
-            Record payment
+            {t('Record payment')}
           </button>
         </SectionCard>
 
         <SectionCard
-          title="Your notes"
+          title={t('Your notes')}
           action={
             notes.length > RECENT_NOTES && (
               <Link
                 to="notes"
                 className={seeAllClasses}
               >
-                All notes
+                {t('All notes')}
               </Link>
             )
           }

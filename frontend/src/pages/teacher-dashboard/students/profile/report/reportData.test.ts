@@ -202,6 +202,32 @@ describe('privacy', () => {
   });
 });
 
+describe('in Arabic', () => {
+  const arabic = buildStudentReport(
+    { profile, attendance: [], exams: [], payments: [] },
+    {
+      teacherName: 'Ahmed Samy',
+      currentMonth: '2026-10',
+      now: new Date('2026-10-31T10:00:00Z'),
+      locale: 'ar',
+    }
+  );
+
+  // A plain dash: the PDF's bold Arabic font has no en dash.
+  it('labels the period and months in Arabic, with Western digits', () => {
+    assert.equal(arabic.period.label, 'أغسطس - أكتوبر 2026');
+    assert.deepEqual(
+      arabic.attendance.rows.map((row) => row.label),
+      ['أغسطس', 'سبتمبر', 'أكتوبر']
+    );
+    assert.equal(arabic.preparedOn, '31 أكتوبر 2026');
+  });
+
+  it('keeps the file name in Latin letters, whatever the language', () => {
+    assert.equal(reportFileName(arabic), 'Karim-Adel-report-Aug-Oct-2026.pdf');
+  });
+});
+
 describe('reportFileName', () => {
   it('the student and the period, safe for any computer', () => {
     assert.equal(reportFileName(build({})), 'Karim-Adel-report-Aug-Oct-2026.pdf');

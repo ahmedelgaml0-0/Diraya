@@ -3,6 +3,7 @@ import { useId, type ReactNode, type RefObject } from 'react';
 import useModalBehavior from '../hooks/useModalBehavior';
 
 import XIcon from './icons/XIcon';
+import { t } from '../i18n/t';
 
 interface DialogShellProps {
   title: string;
@@ -99,9 +100,9 @@ function DialogShell({
             type="button"
             onClick={onRequestClose}
             disabled={isBusy}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="
-              -mr-3 -mt-2
+              -me-3 -mt-2
               flex h-11 w-11 shrink-0 items-center justify-center
               rounded-[10px] text-ink-secondary
               cursor-pointer

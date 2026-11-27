@@ -5,11 +5,13 @@ import ExamsIcon from '../../components/icons/ExamsIcon';
 import PaymentsIcon from '../../components/icons/PaymentsIcon';
 import PlusIcon from '../../components/icons/PlusIcon';
 import UserPlusIcon from '../../components/icons/UserPlusIcon';
+import type { MessageKey } from '../../i18n/t';
 
 export type IconComponent = ComponentType<{ className?: string }>;
 
 export type TeacherAction = {
-  label: string;
+  // English text; shown through t().
+  label: MessageKey;
   icon: IconComponent;
   to: string;
 };

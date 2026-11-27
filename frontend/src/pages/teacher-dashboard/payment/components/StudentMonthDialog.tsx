@@ -10,6 +10,8 @@ import {
 } from '../../../../components/formStyles';
 import { METHODS, STATUS_STYLE, formatMoney, formatMonth } from '../paymentsHelpers';
 import type { PaymentStudent, StudentMonth } from '../../../../api/payments/payments';
+import { t } from '../../../../i18n/t.ts';
+import { dateFormat } from '../../../../i18n/format.ts';
 
 interface StudentMonthDialogProps {
   student: PaymentStudent;
@@ -26,14 +28,17 @@ interface StudentMonthDialogProps {
   onClose: () => void;
 }
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', {
+const dayFormat = dateFormat({
   weekday: 'short',
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
 });
 const formatDay = (day: string) => dayFormat.format(new Date(`${day}T12:00:00Z`));
-const methodLabel = (value: string) => METHODS.find((m) => m.value === value)?.label ?? value;
+const methodLabel = (value: string) => {
+  const label = METHODS.find((m) => m.value === value)?.label;
+  return label ? t(label) : value;
+};
 
 // One student, one month: the math (fee, discount, due, paid, left), every
 // payment for it (voided ones stay visible), a note, and the actions.
@@ -88,7 +93,7 @@ function StudentMonthDialog({
     } catch (error) {
       console.error(error);
       setActionError(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t('Something went wrong. Please try again.')
       );
       return false;
     } finally {
@@ -98,7 +103,7 @@ function StudentMonthDialog({
 
   const confirmStep = async () => {
     if (!reason.trim()) {
-      setReasonError('Write a short reason. It stays on record.');
+      setReasonError(t('Write a short reason. It stays on record.'));
       document.getElementById(`${id}-reason`)?.focus();
       return;
     }
@@ -145,7 +150,7 @@ function StudentMonthDialog({
           onClick={() => setStep(null)}
           className={secondaryButtonClasses}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -170,7 +175,7 @@ function StudentMonthDialog({
             to={`/teacher/students/${student.id}/payments`}
             className="font-semibold text-primary hover:underline"
           >
-            Open profile
+            {t('Open profile')}
           </Link>
         </>
       }
@@ -191,19 +196,19 @@ function StudentMonthDialog({
         {info.status === 'not-due' ? (
           <p className="rounded-xl bg-page p-4 text-sm text-ink-secondary">
             {info.notDueReason === 'before-joining'
-              ? `${student.name} joined after this month, so nothing is due.`
-              : 'This month hasn’t started. Payments made ahead will show here.'}
+              ? t('{name} joined after this month, so nothing is due.', { name: student.name })
+              : t('This month hasn’t started. Payments made ahead will show here.')}
           </p>
         ) : (
           <dl className="flex flex-col gap-2 rounded-xl bg-page p-4 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-ink-secondary">Grade fee this month</dt>
+              <dt className="text-ink-secondary">{t('Grade fee this month')}</dt>
               <dd className="tabular-nums">{formatMoney(info.gradeFee)}</dd>
             </div>
             {info.status === 'skipped' ? (
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-secondary">
-                  Skipped: <span className="text-ink">“{info.skipReason}”</span>
+                  {t('Skipped:')} <span className="text-ink">“{info.skipReason}”</span>
                 </dt>
                 <dd className="tabular-nums">− {formatMoney(info.gradeFee)}</dd>
               </div>
@@ -211,7 +216,7 @@ function StudentMonthDialog({
               discount > 0 && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-ink-secondary">
-                    Discount −{info.discountPercent}%
+                    {t('Discount −{percent}%', { percent: info.discountPercent })}
                     {student.discountReason && (
                       <span className="block text-xs text-ink-muted">{student.discountReason}</span>
                     )}
@@ -222,18 +227,18 @@ function StudentMonthDialog({
             )}
             <div className="h-px bg-border-strong" />
             <div className="flex justify-between gap-3 font-bold">
-              <dt>Due</dt>
+              <dt>{t('Due')}</dt>
               <dd className="tabular-nums">{formatMoney(info.due)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-ink-secondary">Paid</dt>
+              <dt className="text-ink-secondary">{t('Paid')}</dt>
               <dd className="font-semibold text-success tabular-nums">{formatMoney(info.paid)}</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <dt className="font-bold">Left</dt>
+              <dt className="font-bold">{t('Left')}</dt>
               <dd className="flex items-center gap-2">
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${status.pill}`}>
-                  {status.label}
+                  {t(status.label)}
                 </span>
                 <span className="text-lg font-extrabold tabular-nums">
                   {formatMoney(info.left)}
@@ -251,10 +256,10 @@ function StudentMonthDialog({
             id={`${id}-payments`}
             className="text-[13px] font-bold uppercase tracking-wide text-ink-muted"
           >
-            Payments for this month
+            {t('Payments for this month')}
           </h3>
           {info.payments.length === 0 ? (
-            <p className="text-sm text-ink-secondary">None yet.</p>
+            <p className="text-sm text-ink-secondary">{t('None yet.')}</p>
           ) : (
             <ul className="overflow-hidden rounded-xl border border-border">
               {info.payments.map((payment) => (
@@ -275,8 +280,10 @@ function StudentMonthDialog({
                       </span>
                       {payment.voided && (
                         <span className="text-xs text-ink-secondary">
-                          <strong>Voided {formatDay(payment.voided.on)}:</strong> “
-                          {payment.voided.reason}”
+                          <strong>
+                            {t('Voided {day}:', { day: formatDay(payment.voided.on) })}
+                          </strong>{' '}
+                          “{payment.voided.reason}”
                         </span>
                       )}
                     </span>
@@ -286,19 +293,19 @@ function StudentMonthDialog({
                         onClick={() => openStep({ kind: 'void', paymentId: payment.id })}
                         className="h-9 shrink-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink-secondary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
-                        Void
+                        {t('Void')}
                       </button>
                     )}
                   </div>
                   {step?.kind === 'void' &&
                     step.paymentId === payment.id &&
-                    reasonBox('Why void this payment?', 'Void payment')}
+                    reasonBox(t('Why void this payment?'), t('Void payment'))}
                 </li>
               ))}
             </ul>
           )}
           <p className="text-xs text-ink-muted">
-            Payments are never deleted. A voided one stops counting but stays here, with why.
+            {t('Payments are never deleted. A voided one stops counting but stays here, with why.')}
           </p>
         </section>
 
@@ -307,15 +314,16 @@ function StudentMonthDialog({
             htmlFor={`${id}-note`}
             className="text-sm font-semibold text-ink"
           >
-            Note for this month
+            {t('Note for this month')}
           </label>
           <textarea
+            dir="auto"
             id={`${id}-note`}
             rows={2}
             maxLength={300}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="e.g. will pay the rest on Saturday"
+            placeholder={t('e.g. will pay the rest on Saturday')}
             className={`${inputClasses(false)} h-auto resize-y py-2.5`}
           />
           {noteChanged && (
@@ -325,13 +333,16 @@ function StudentMonthDialog({
               disabled={isBusy}
               className="self-end text-sm font-semibold text-primary hover:underline"
             >
-              Save note
+              {t('Save note')}
             </button>
           )}
         </div>
 
         {step?.kind === 'skip' &&
-          reasonBox(`Why skip ${formatMonth(info.month)}?`, 'Skip this month')}
+          reasonBox(
+            t('Why skip {month}?', { month: formatMonth(info.month) }),
+            t('Skip this month')
+          )}
 
         {step === null && info.status !== 'not-due' && (
           <div className="flex flex-col gap-2">
@@ -342,7 +353,7 @@ function StudentMonthDialog({
                   onClick={onRecordPayment}
                   className={`${primaryButtonClasses} flex-[1_1_200px]`}
                 >
-                  Record the {formatMoney(info.left)} left
+                  {t('Record the {amount} left', { amount: formatMoney(info.left) })}
                 </button>
               )}
               {info.status === 'skipped' ? (
@@ -352,7 +363,7 @@ function StudentMonthDialog({
                   disabled={isBusy}
                   className={`${secondaryButtonClasses} flex-[1_1_160px]`}
                 >
-                  Undo skip
+                  {t('Undo skip')}
                 </button>
               ) : (
                 <button
@@ -361,14 +372,14 @@ function StudentMonthDialog({
                   disabled={hasLivePayments}
                   className={`${secondaryButtonClasses} flex-[1_1_160px]`}
                 >
-                  Skip this month…
+                  {t('Skip this month…')}
                 </button>
               )}
             </div>
             {/* Say why a button is off, instead of leaving it a mystery. */}
             {info.status !== 'skipped' && hasLivePayments && (
               <p className={`${formErrorClasses} border-0 bg-page text-xs text-ink-secondary`}>
-                This month has payments. Void them first to skip it.
+                {t('This month has payments. Void them first to skip it.')}
               </p>
             )}
           </div>

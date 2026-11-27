@@ -1,5 +1,6 @@
 import type { User } from '../../context/AuthContext';
 import { apiUrl } from '../apiClient';
+import { localeHeader } from '../../i18n/t';
 
 type CurrentUserResponse = {
   user: User;
@@ -9,6 +10,7 @@ export async function getCurrentUser(signal?: AbortSignal): Promise<User | null>
   const response = await fetch(`${apiUrl}/auth/me`, {
     method: 'GET',
     credentials: 'include',
+    headers: localeHeader(),
     signal,
   });
 

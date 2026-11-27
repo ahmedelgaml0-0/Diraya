@@ -15,9 +15,12 @@ import {
   currentMonth,
   formatMoney,
   monthName,
+  shortMonthName,
   splitAmount,
   type IsoMonth,
 } from '../paymentsHelpers';
+import { toLatinDigits } from '../../../../i18n/format.ts';
+import { t } from '../../../../i18n/t.ts';
 
 interface RecordPaymentDialogProps {
   // The teacher's grades (id and name are enough here).
@@ -36,7 +39,7 @@ type FieldErrors = Partial<Record<Field, string>>;
 
 const AMOUNT_LIMIT = 100_000;
 
-// "Record payment": money received from one student, for one or more months.
+// t('Record payment'): money received from one student, for one or more months.
 //
 // Grade first, then student. Picking a grade loads that grade's payments
 // (the same request as the grade view), which gives both the student list
@@ -93,7 +96,7 @@ function RecordPaymentDialog({
       month,
       needs: left,
       disabled: false,
-      hint: `${left} due`,
+      hint: t('{amount} due', { amount: left }),
     }));
     const shown = row.cells.map((info) => {
       const isFuture = info.notDueReason === 'future';
@@ -103,16 +106,16 @@ function RecordPaymentDialog({
         info.notDueReason === 'before-joining' || info.status === 'skipped' || needs === 0;
       const hint =
         info.notDueReason === 'before-joining'
-          ? 'not joined'
+          ? t('not joined')
           : info.status === 'skipped'
-            ? 'skipped'
+            ? t('skipped')
             : needs === 0
               ? info.status === 'paid' || info.status === 'partly'
-                ? 'paid'
-                : 'nothing due'
+                ? t('paid')
+                : t('nothing due')
               : isFuture
-                ? `${needs} ahead`
-                : `${needs} due`;
+                ? t('{amount} ahead', { amount: needs })
+                : t('{amount} due', { amount: needs });
       return { month: info.month, needs, disabled, hint };
     });
     return [...earlier, ...shown];
@@ -135,17 +138,17 @@ function RecordPaymentDialog({
 
   // Why the student list is empty or locked, in words.
   const studentsMessage = !grade
-    ? 'Pick a grade first'
+    ? t('Pick a grade first')
     : gradeData.state.status === 'loading'
-      ? 'Loading students…'
+      ? t('Loading students…')
       : gradeData.state.status === 'ready'
-        ? 'Choose a student…'
-        : 'Couldn’t load students';
+        ? t('Choose a student…')
+        : t('Couldn’t load students');
   const loadError =
     gradeData.state.status === 'error'
       ? gradeData.state.error instanceof Error
         ? gradeData.state.error.message
-        : 'Couldn’t load this grade’s students.'
+        : t('Couldn’t load this grade’s students.')
       : null;
 
   const clearError = (field: Field) => {
@@ -174,13 +177,13 @@ function RecordPaymentDialog({
     if (isSaving) return;
 
     const next: FieldErrors = {};
-    if (!grade) next.grade = 'Pick the grade first.';
-    else if (!row) next.student = 'Pick the student who paid.';
-    if (months.length === 0) next.months = 'Pick at least one month.';
-    if (amount === null || amount < 1) next.amount = 'A whole amount in pounds, like 350.';
-    else if (amount > AMOUNT_LIMIT) next.amount = 'That’s more than any fee. Check the amount.';
+    if (!grade) next.grade = t('Pick the grade first.');
+    else if (!row) next.student = t('Pick the student who paid.');
+    if (months.length === 0) next.months = t('Pick at least one month.');
+    if (amount === null || amount < 1) next.amount = t('A whole amount in pounds, like 350.');
+    else if (amount > AMOUNT_LIMIT) next.amount = t('That’s more than any fee. Check the amount.');
     if (!isValidIsoDay(paidOn) || paidOn > todayInCairo())
-      next.paidOn = 'Pick the day it was paid (today or before).';
+      next.paidOn = t('Pick the day it was paid (today or before).');
 
     const firstInvalid = (['grade', 'student', 'months', 'amount', 'paidOn'] as const).find(
       (f) => next[f]
@@ -209,7 +212,7 @@ function RecordPaymentDialog({
     } catch (error) {
       console.error(error);
       setFormError(
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t('Something went wrong. Please try again.')
       );
       setIsSaving(false);
     }
@@ -230,8 +233,8 @@ function RecordPaymentDialog({
 
   return (
     <DialogShell
-      title="Record payment"
-      description="Money received from a student, for one or more months."
+      title={t('Record payment')}
+      description={t('Money received from a student, for one or more months.')}
       onRequestClose={requestClose}
       isBusy={isSaving}
       initialFocusRef={initial ? undefined : gradeId ? studentRef : gradeRef}
@@ -258,7 +261,7 @@ function RecordPaymentDialog({
               htmlFor={`${id}-grade`}
               className={labelClasses}
             >
-              Grade
+              {t('Grade')}
             </label>
             <select
               ref={gradeRef}
@@ -277,7 +280,7 @@ function RecordPaymentDialog({
               aria-describedby={describedBy('grade')}
               className={`${inputClasses(Boolean(errors.grade))} cursor-pointer`}
             >
-              <option value="">Choose a grade…</option>
+              <option value="">{t('Choose a grade…')}</option>
               {grades.map((option) => (
                 <option
                   key={option.id}
@@ -295,7 +298,7 @@ function RecordPaymentDialog({
               htmlFor={`${id}-student`}
               className={labelClasses}
             >
-              Student
+              {t('Student')}
             </label>
             {/* Grouped by group: the teacher thinks "Group A, Salma". A
                 native select is type-to-jump on a keyboard, a proper picker
@@ -343,14 +346,15 @@ function RecordPaymentDialog({
           disabled={isSaving || !row}
           className="flex flex-col gap-1.5"
         >
-          <legend className={`${labelClasses} mb-1.5`}>For which months</legend>
+          <legend className={`${labelClasses} mb-1.5`}>{t('For which months')}</legend>
           {data?.grade.fee === 0 ? (
             <p className="text-[13px] text-ink-secondary">
-              This grade’s monthly fee is EGP 0, so nothing is due. To record payments, set its fee
-              in Students → the grade’s options → Edit.
+              {t(
+                'This grade’s monthly fee is EGP 0, so nothing is due. To record payments, set its fee in Students → the grade’s options → Edit.'
+              )}
             </p>
           ) : !row ? (
-            <p className="text-[13px] text-ink-muted">Pick a student to see their months.</p>
+            <p className="text-[13px] text-ink-muted">{t('Pick a student to see their months.')}</p>
           ) : (
             <div
               id={`${id}-months`}
@@ -383,7 +387,7 @@ function RecordPaymentDialog({
                       onChange={() => toggleMonth(option.month)}
                       className="sr-only"
                     />
-                    <span className="text-sm font-bold">{monthName(option.month).slice(0, 3)}</span>
+                    <span className="text-sm font-bold">{shortMonthName(option.month)}</span>
                     <span className="text-[11px] font-semibold">{option.hint}</span>
                   </label>
                 );
@@ -399,7 +403,7 @@ function RecordPaymentDialog({
               htmlFor={`${id}-amount`}
               className={labelClasses}
             >
-              Amount (EGP)
+              {t('Amount (EGP)')}
             </label>
             <input
               id={`${id}-amount`}
@@ -407,7 +411,7 @@ function RecordPaymentDialog({
               inputMode="numeric"
               value={amountText}
               onChange={(event) => {
-                setCustomAmount(event.target.value);
+                setCustomAmount(toLatinDigits(event.target.value));
                 clearError('amount');
               }}
               disabled={isSaving}
@@ -434,7 +438,7 @@ function RecordPaymentDialog({
               htmlFor={`${id}-paidOn`}
               className={labelClasses}
             >
-              Paid on
+              {t('Paid on')}
             </label>
             <input
               id={`${id}-paidOn`}
@@ -458,7 +462,7 @@ function RecordPaymentDialog({
           disabled={isSaving}
           className="flex flex-col gap-1.5"
         >
-          <legend className={`${labelClasses} mb-1.5`}>How</legend>
+          <legend className={`${labelClasses} mb-1.5`}>{t('How')}</legend>
           <div className="grid grid-cols-3 gap-2">
             {METHODS.map((option) => (
               <label
@@ -481,7 +485,7 @@ function RecordPaymentDialog({
                   onChange={() => setMethod(option.value)}
                   className="sr-only"
                 />
-                {option.label}
+                {t(option.label)}
               </label>
             ))}
           </div>
@@ -492,7 +496,7 @@ function RecordPaymentDialog({
             htmlFor={`${id}-note`}
             className={labelClasses}
           >
-            Note <span className="font-normal text-ink-muted">(optional)</span>
+            {t('Note')} <span className="font-normal text-ink-muted">{t('(optional)')}</span>
           </label>
           <input
             id={`${id}-note`}
@@ -501,7 +505,7 @@ function RecordPaymentDialog({
             maxLength={200}
             onChange={(event) => setNote(event.target.value)}
             disabled={isSaving}
-            placeholder="e.g. paid by her uncle"
+            placeholder={t('e.g. paid by her uncle')}
             className={inputClasses(false)}
           />
         </div>
@@ -513,7 +517,7 @@ function RecordPaymentDialog({
             disabled={isSaving}
             className={secondaryButtonClasses}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="submit"
@@ -521,7 +525,11 @@ function RecordPaymentDialog({
             aria-busy={isSaving}
             className={primaryButtonClasses}
           >
-            {isSaving ? 'Saving…' : amount ? `Record ${formatMoney(amount)}` : 'Record payment'}
+            {isSaving
+              ? t('Saving…')
+              : amount
+                ? t('Record {amount}', { amount: formatMoney(amount) })
+                : t('Record payment')}
           </button>
         </div>
       </form>

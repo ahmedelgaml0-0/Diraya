@@ -1,5 +1,6 @@
 import { ATTENDANCE_STATUS, formatLongDate, formatShortDate } from '../profileFormat';
 import type { AttendanceRecord, AttendanceStatus } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 interface AttendanceStripProps {
   // Newest first, as the API sends them. Shown oldest -> newest, left to
@@ -16,12 +17,15 @@ function AttendanceStrip({ records }: AttendanceStripProps) {
 
   return (
     <ul
-      aria-label="Sessions"
+      aria-label={t('Sessions')}
       className="flex flex-wrap gap-2.5"
     >
       {inTimeOrder.map((record) => {
         const status = ATTENDANCE_STATUS[record.status];
-        const detail = [record.isMakeUp ? `make-up with ${record.groupName}` : null, record.reason]
+        const detail = [
+          record.isMakeUp ? t('make-up with {group}', { group: record.groupName }) : null,
+          record.reason,
+        ]
           .filter(Boolean)
           .join(', ');
 
@@ -32,23 +36,23 @@ function AttendanceStrip({ records }: AttendanceStripProps) {
           >
             <span
               aria-hidden="true"
-              title={`${formatLongDate(record.heldAt)}: ${status.label}${detail ? ` (${detail})` : ''}`}
+              title={`${formatLongDate(record.heldAt)}: ${t(status.label)}${detail ? ` (${detail})` : ''}`}
               className={`
                 relative flex h-9 w-9 items-center justify-center rounded-[9px]
                 text-[15px] font-bold ${status.classes}
               `}
             >
-              {status.symbol}
+              {t(status.symbol)}
               {/* A small dot marks a make-up session in another group. */}
               {record.isMakeUp && (
-                <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-primary" />
+                <span className="absolute -end-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-primary" />
               )}
             </span>
             <span className="whitespace-nowrap text-[11px] text-ink-muted">
               {formatShortDate(record.heldAt)}
             </span>
             <span className="sr-only">
-              {status.label}
+              {t(status.label)}
               {detail && `, ${detail}`}
             </span>
           </li>
@@ -75,14 +79,14 @@ export function AttendanceLegend() {
           <span
             className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] text-[11px] font-bold ${ATTENDANCE_STATUS[key].classes}`}
           >
-            {ATTENDANCE_STATUS[key].symbol}
+            {t(ATTENDANCE_STATUS[key].symbol)}
           </span>
-          {ATTENDANCE_STATUS[key].label}
+          {t(ATTENDANCE_STATUS[key].label)}
         </span>
       ))}
       <span className="flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-        Make-up in another group
+        {t('Make-up in another group')}
       </span>
     </div>
   );

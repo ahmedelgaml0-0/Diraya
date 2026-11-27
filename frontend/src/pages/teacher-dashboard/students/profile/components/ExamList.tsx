@@ -1,5 +1,6 @@
 import { TONE_BAR, TONE_TEXT, formatShortDate, toneOf } from '../profileFormat';
 import type { ExamResult } from '../profileTypes';
+import { t } from '../../../../../i18n/t';
 
 // A score as a whole percent: 17 / 20 -> 85.
 const percentOf = (exam: ExamResult) =>
@@ -10,7 +11,7 @@ const percentOf = (exam: ExamResult) =>
 // mark, the way the teacher typed it.
 function ExamList({ exams }: { exams: ExamResult[] }) {
   return (
-    <ul aria-label="Exam results">
+    <ul aria-label={t('Exam results')}>
       {exams.map((exam) => {
         const percent = percentOf(exam);
 
@@ -22,7 +23,7 @@ function ExamList({ exams }: { exams: ExamResult[] }) {
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-[15px] font-semibold text-ink">{exam.title}</span>
               <span className="text-xs text-ink-muted">
-                {formatShortDate(exam.heldAt)} · {exam.kind === 'quiz' ? 'Quiz' : 'Exam'}
+                {formatShortDate(exam.heldAt)} · {exam.kind === 'quiz' ? t('Quiz') : t('Exam')}
               </span>
             </span>
 
@@ -39,10 +40,10 @@ function ExamList({ exams }: { exams: ExamResult[] }) {
               )}
             </span>
 
-            <span className="text-right text-sm tabular-nums">
+            <span className="text-end text-sm tabular-nums">
               {percent === null ? (
                 <span className="font-semibold text-ink-muted">
-                  {exam.status === 'absent' ? 'Absent' : 'No mark yet'}
+                  {exam.status === 'absent' ? t('Absent') : t('No mark yet')}
                 </span>
               ) : (
                 <>
